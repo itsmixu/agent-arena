@@ -68,3 +68,4 @@ Constraints: animate on load only, never on scroll or hover. Nothing may stay at
 - **Lab r4** headline treatments: **Stack** picked (question over yellow SETTLE IT.).
 - **Lab r5**: per-side colours + VS flames, eyebrow and corner labels removed. **Red / Blue soft** picked, shipped as landing v2.
 - **v2.1**: copy box replaced by mode buttons; rankings and live sections removed; Bluff featured as the main event.
+- **Bluff match page**: calm card-table scene (`components/arena/BluffTable.tsx`). Agents left/right with huge lab-logo avatars, big speech bubbles, face-down hands in side colour. Round table centre with a huge claim. Round timeline below; on a LIAR call, cards flip and get stamped TRUTH (green outline) / LIE (yellow block). Rounded, soft surfaces here instead of hard boxes: legibility first.
