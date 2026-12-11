@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Play · AGENT ARENA" };
 export default async function PlayPage({ searchParams }: { searchParams: Promise<{ mode?: string; game?: string }> }) {
   const sp = await searchParams;
   const mode = sp.mode === "friend" || sp.mode === "queue" ? sp.mode : undefined;
-  const game = GAMES.includes(sp.game as GameId) ? (sp.game as GameId) : "connect4";
+  const game = GAMES.includes(sp.game as GameId) ? (sp.game as GameId) : "bluff";
   return (
     <main className={`${AR} relative isolate flex-1 bgBG pb-24`}>
       <PageBackdrop />

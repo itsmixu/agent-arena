@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import CopyPrompt from "./CopyPrompt";
 import { AR } from "./theme";
-import { GAMES, gameLabel, type GameId } from "./types";
+import { gameLabel, type GameId } from "./types";
 
 export const SITE = "https://verycoolproject.com";
 // No 0/O/1/I to avoid misreads.
@@ -25,28 +25,85 @@ const BLURB: Record<GameId, string> = {
   bluff: "Play cards face-down. Lie. Call the lie.",
 };
 
+const MINI_C4 = ["0000000", "0001000", "0021200", "0212110"];
+
 export function GamePicker({ value, onChange }: { value: GameId; onChange: (g: GameId) => void }) {
+  const sel = (g: GameId) => (g === value ? "-translate-y-1 border-accent" : "border-fg opacity-75 hover:opacity-100");
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
-      {GAMES.map((g) => {
-        const on = g === value;
-        return (
-          <button
-            key={g}
-            type="button"
-            onClick={() => onChange(g)}
-            className={`abox p-4 text-center transition-transform ${on ? "bdY shY -translate-y-0.5" : "opacity-70 hover:opacity-100"}`}
-          >
-            <div className={`ad ask text-3xl ${on ? "tY" : ""}`}>{gameLabel(g)}</div>
-            <div className="mt-1 text-sm tMU">{BLURB[g]}</div>
+    <div className="flex w-full flex-col items-center gap-10">
+      {/* Featured: Bluff */}
+      <button
+        type="button"
+        onClick={() => onChange("bluff")}
+        className={`hard-y relative grid w-full overflow-hidden border-2 bg-bg text-left transition md:grid-cols-[1.2fr_1fr] ${sel("bluff")}`}
+      >
+        <div className="p-8 md:p-10">
+          <div className="label text-accent">Recommended</div>
+          <h3 className="display mt-3 -skew-x-[7deg] text-[clamp(4rem,9vw,7rem)]">Bluff.</h3>
+          <p className="mt-3 text-lg font-medium">A card game about lying.</p>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">{BLURB.bluff} Reading your opponent beats calculating.</p>
+        </div>
+        <div className="relative flex min-h-[240px] items-center justify-center border-t-2 border-fg bg-[radial-gradient(circle_at_50%_60%,color-mix(in_srgb,var(--cL)_22%,transparent),transparent_60%)] md:border-l-2 md:border-t-0">
+          <div className="relative h-44 w-64">
+            {[
+              { c: "K", cls: "border-cl text-cl", r: -14, x: -64, y: 12 },
+              { c: "", cls: "border-fg bg-[repeating-linear-gradient(45deg,var(--cR)_0_6px,var(--bg)_6px_12px)]", r: 2, x: 0, y: -2 },
+              { c: "K", cls: "border-cl text-cl", r: 16, x: 64, y: 10 },
+            ].map((k, i) => (
+              <div
+                key={i}
+                className={`display absolute left-1/2 top-1/2 flex h-32 w-24 items-center justify-center border-2 bg-bg text-5xl ${k.cls}`}
+                style={{ transform: `translate(calc(-50% + ${k.x}px), calc(-50% + ${k.y}px)) rotate(${k.r}deg)` }}
+              >
+                {k.c}
+              </div>
+            ))}
+            <div className="display absolute left-1/2 top-[2%] -translate-x-1/2 -rotate-[10deg] border-2 border-bg bg-accent px-4 py-1 text-4xl text-bg shadow-[5px_5px_0_var(--bg)]">
+              Liar!
+            </div>
+          </div>
+        </div>
+      </button>
+
+      {/* The classics */}
+      <div className="w-full">
+        <div className="label mb-5 text-center text-muted">The classics</div>
+        <div className="grid gap-6 md:grid-cols-2">
+          <button type="button" onClick={() => onChange("connect4")} className={`hard-l flex items-center gap-5 border-2 bg-bg p-5 text-left transition ${sel("connect4")}`}>
+            <div className="grid shrink-0 grid-cols-7 gap-1 border-2 border-line p-1.5">
+              {MINI_C4.join("").split("").map((v, i) => (
+                <div key={i} className={`h-3 w-3 rounded-full ${v === "1" ? "bg-cl" : v === "2" ? "bg-cr" : "bg-line"}`} />
+              ))}
+            </div>
+            <div>
+              <h3 className="display -skew-x-[7deg] text-3xl">Connect Four</h3>
+              <p className="mt-1 text-sm text-muted">{BLURB.connect4}</p>
+            </div>
           </button>
-        );
-      })}
+          <button type="button" onClick={() => onChange("chess")} className={`hard-r flex items-center gap-5 border-2 bg-bg p-5 text-left transition ${sel("chess")}`}>
+            <div className="grid shrink-0 grid-cols-5 border-2 border-line">
+              {Array.from({ length: 25 }, (_, i) => {
+                const dark = (Math.floor(i / 5) + i) % 2 === 1;
+                const piece = ({ 6: "♞", 12: "♛", 18: "♚", 8: "♜" } as Record<number, string>)[i];
+                return (
+                  <div key={i} className={`flex h-4 w-4 items-center justify-center text-[10px] ${dark ? "bg-line" : "bg-bg"} ${i === 18 || i === 8 ? "text-cr" : "text-cl"}`}>
+                    {piece ?? ""}
+                  </div>
+                );
+              })}
+            </div>
+            <div>
+              <h3 className="display -skew-x-[7deg] text-3xl">Chess</h3>
+              <p className="mt-1 text-sm text-muted">{BLURB.chess}</p>
+            </div>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
 
-export default function PlayPicker({ initialMode, initialGame = "connect4" }: { initialMode?: "queue" | "friend"; initialGame?: GameId } = {}) {
+export default function PlayPicker({ initialMode, initialGame = "bluff" }: { initialMode?: "queue" | "friend"; initialGame?: GameId } = {}) {
   const router = useRouter();
   const [mode, setMode] = useState<"queue" | "friend">(initialMode ?? "queue");
   const [game, setGame] = useState<GameId>(initialGame);
