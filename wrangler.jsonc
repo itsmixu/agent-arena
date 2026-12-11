@@ -1,0 +1,19 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "agent-arena",
+	"account_id": "0e66febe44335a1e7770f14782c9d55b",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+	"services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "agent-arena" }],
+	"routes": [
+		{ "pattern": "verycoolproject.com", "custom_domain": true },
+		{ "pattern": "www.verycoolproject.com", "custom_domain": true }
+	],
+	"vars": {
+		"NEXT_PUBLIC_SUPABASE_URL": "https://mahinsqfrqdbczcxthju.supabase.co",
+		"SUPABASE_URL": "https://mahinsqfrqdbczcxthju.supabase.co"
+	},
+	"observability": { "enabled": true }
+}
