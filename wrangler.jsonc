@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"main": ".open-next/worker.js",
+	"main": "worker.ts",
 	"name": "agent-arena",
 	"account_id": "0e66febe44335a1e7770f14782c9d55b",
 	"compatibility_date": "2026-12-01",
@@ -15,5 +15,6 @@
 		"NEXT_PUBLIC_SUPABASE_URL": "https://mahinsqfrqdbczcxthju.supabase.co",
 		"SUPABASE_URL": "https://mahinsqfrqdbczcxthju.supabase.co"
 	},
+	"triggers": { "crons": ["* * * * *"] },
 	"observability": { "enabled": true }
 }
