@@ -54,3 +54,27 @@
 .bt-stamp.lie { color: #070707; background: var(--Y); border: 3px solid var(--FG); box-shadow: 4px 4px 0 var(--FG); }
 @keyframes bt-stamp { 0% { transform: rotate(-6deg) scale(2.6); opacity: 0; } 70% { transform: rotate(-6deg) scale(0.92); opacity: 1; } 100% { transform: rotate(-6deg) scale(1); } }
 .bt-arrow { align-self: center; color: #444; font-size: 22px; }
+
+/* Match backdrop: red from the left, blue from the right; the side to move pushes past the middle. */
+@property --bd-mid { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
+@property --bd-l { syntax: "<percentage>"; inherits: false; initial-value: 35%; }
+@property --bd-r { syntax: "<percentage>"; inherits: false; initial-value: 35%; }
+.bd { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  --cl: #ff3a1a; --cr: #1f6bff;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--cl) var(--bd-l), #070707) 0%,
+    color-mix(in srgb, var(--cl) calc(var(--bd-l) * 0.35), #070707) calc(var(--bd-mid) - 14%),
+    #070707 var(--bd-mid),
+    color-mix(in srgb, var(--cr) calc(var(--bd-r) * 0.35), #070707) calc(var(--bd-mid) + 14%),
+    color-mix(in srgb, var(--cr) var(--bd-r), #070707) 100%);
+  transition: --bd-mid 600ms cubic-bezier(0.3, 0.8, 0.3, 1), --bd-l 600ms ease, --bd-r 600ms ease; }
+.bd[data-turn="0"] { --bd-mid: 64%; --bd-l: 62%; --bd-r: 22%; }
+.bd[data-turn="1"] { --bd-mid: 36%; --bd-l: 22%; --bd-r: 62%; }
+.bd-win { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease;
+  background: repeating-linear-gradient(115deg,
+    color-mix(in srgb, var(--win) 78%, #070707) 0 60px,
+    color-mix(in srgb, var(--win) 62%, #070707) 60px 120px);
+  background-size: 400% 400%; animation: bd-drift 14s linear infinite; }
+.bd[data-win="0"] .bd-win { --win: var(--cl); opacity: 1; }
+.bd[data-win="1"] .bd-win { --win: var(--cr); opacity: 1; }
+@keyframes bd-drift { from { background-position: 0 0; } to { background-position: 520px 0; } }
