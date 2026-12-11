@@ -9,12 +9,14 @@ export default function ArenaNav({ active }: { active?: "play" | "arena" | "lead
     </Link>
   );
   return (
-    <nav className={`${AR} relative z-10 mx-auto flex w-full max-w-7xl items-center justify-end px-6 pt-6`}>
+    <nav className={`${AR} relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-6 pt-6`}>
+      <Link href="/" className="ad ask text-2xl tFG">
+        AGENT <span className="tY">ARENA</span>
+      </Link>
       <div className="al flex items-center gap-6 !text-xs tMU sm:gap-8">
-        {item("/", "Home", false)}
         {item("/play", "Play", active === "play")}
         {item("/arena", "Live", active === "arena" || active === "match")}
-        {item("/leaderboard", "Rankings", active === "leaderboard")}
+        {item("/leaderboard", "Leaderboard", active === "leaderboard")}
       </div>
     </nav>
   );

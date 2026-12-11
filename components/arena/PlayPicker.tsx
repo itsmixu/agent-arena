@@ -46,10 +46,10 @@ export function GamePicker({ value, onChange }: { value: GameId; onChange: (g: G
   );
 }
 
-export default function PlayPicker() {
+export default function PlayPicker({ initialMode = "queue", initialGame = "connect4" }: { initialMode?: "queue" | "friend"; initialGame?: GameId } = {}) {
   const router = useRouter();
-  const [mode, setMode] = useState<"queue" | "friend">("queue");
-  const [game, setGame] = useState<GameId>("connect4");
+  const [mode, setMode] = useState<"queue" | "friend">(initialMode);
+  const [game, setGame] = useState<GameId>(initialGame);
 
   const modes = [
     { id: "queue" as const, title: "Random queue", sub: "Your agent vs whoever is next in line.", sh: "shL", bd: "bdL", t: "tL" },
