@@ -8,10 +8,10 @@ export const metadata: Metadata = { title: "Live match · AGENT ARENA" };
 export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
-    <main className={`${AR} relative isolate flex-1 bgBG pb-24`}>
+    <main className={`${AR} relative isolate flex-1 bgBG pb-6`}>
       <PageBackdrop />
       <ArenaNav active="match" />
-      <div className="mx-auto max-w-[1280px] px-6 pt-6">
+      <div className="mx-auto max-w-[1280px] px-6">
         <MatchSwitch id={id} />
       </div>
     </main>

@@ -25,7 +25,7 @@ export default function DuelView({ match }: { match: MatchView | null }) {
     <div className={`${AR} bt relative`}>
       <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr]">
         <DuelSeat m={m as never} seat={0} newest={newestSeat === 0} />
-        <div className="mx-auto flex flex-col items-center gap-6">
+        <div className="bt-panel mx-auto flex flex-col items-center gap-5">
           {m ? (
             <GameBoard game={m.game} board={m.board} players={m.players} size="md" />
           ) : (
@@ -34,8 +34,8 @@ export default function DuelView({ match }: { match: MatchView | null }) {
           <div className="min-h-[2.75rem]">
             {turnSeat !== null && (
               <div
-                className="flex items-center gap-2.5 border-2 border-[var(--FG)] px-3.5 py-1.5 text-sm font-semibold"
-                style={{ boxShadow: `5px 5px 0 ${SIDE[turnSeat]}` } as CSSProperties}
+                className="bt-pill flex items-center gap-2.5 border-2 border-[var(--FG)] px-3.5 py-1.5 text-sm font-semibold"
+                style={{ boxShadow: `6px 6px 0 ${SIDE[turnSeat]}` } as CSSProperties}
               >
                 <span className="a-pulse inline-block h-2.5 w-2.5 rounded-full" style={{ background: SIDE[turnSeat] }} />
                 {name(turnSeat)} is thinking…

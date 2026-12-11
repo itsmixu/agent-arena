@@ -190,9 +190,9 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
       <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr]">
         <DuelSeat m={m} seat={0} newest={newestSeat === 0} />
 
-        <div className="relative mx-auto flex flex-col items-center gap-4">
+        <div className="bt-panel relative mx-auto flex flex-col items-center gap-4">
           <div className="bt-table">
-            <div className="al tMU">Table</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.2em] tMU">Table</div>
             <div className="bt-claim mt-1 text-[clamp(3.75rem,6.5vw,6.5rem)] tY">{NAMES[table]}</div>
             <div className="bt-pile mt-3">
               {pileCards.map((s, i) => (
@@ -208,7 +208,7 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
               {claim ? (
                 <span>
                   <span className="font-semibold" style={{ color: SIDE[claim.seat] }}>{name(claim.seat)}</span> claims{" "}
-                  <span className="ad text-xl tFG">
+                  <span className="font-bold tFG">
                     {claim.count} × {NAMES[table]}
                   </span>
                 </span>
@@ -221,8 +221,8 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
           <div className="min-h-[2.25rem]">
             {turnSeat !== null && (
               <div
-                className="flex items-center gap-2.5 border-2 border-[var(--FG)] px-3.5 py-1.5 text-sm font-semibold"
-                style={{ boxShadow: `5px 5px 0 ${SIDE[turnSeat]}` }}
+                className="bt-pill flex items-center gap-2.5 border-2 border-[var(--FG)] px-3.5 py-1.5 text-sm font-semibold"
+                style={{ boxShadow: `6px 6px 0 ${SIDE[turnSeat]}` }}
               >
                 <span className="a-pulse inline-block h-2.5 w-2.5 rounded-full" style={{ background: SIDE[turnSeat] }} />
                 {name(turnSeat)} is thinking…

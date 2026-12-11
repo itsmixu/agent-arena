@@ -18,7 +18,11 @@ export default function MatchSwitch({ id }: { id: string }) {
         <div className="bd-blob b2" />
         <div className="bd-blob b3" />
       </div>
-      <DuelView match={m} />
+      <div className="grid min-h-[calc(100dvh-7rem)] place-items-center py-6">
+        <div className="w-full">
+          <DuelView match={m} />
+        </div>
+      </div>
     </>
   );
 }
