@@ -30,35 +30,35 @@ const MINI_C4 = ["0000000", "0001000", "0021200", "0212110"];
 export function GamePicker({ value, onChange }: { value: GameId; onChange: (g: GameId) => void }) {
   const sel = (g: GameId) => (g === value ? "-translate-y-1 border-accent" : "border-fg opacity-75 hover:opacity-100");
   return (
-    <div className="flex w-full flex-col items-center gap-10">
+    <div className="flex w-full flex-col items-center gap-5">
       {/* Featured: Bluff */}
       <button
         type="button"
         onClick={() => onChange("bluff")}
         className={`hard-y relative grid w-full overflow-hidden border-2 bg-bg text-left transition md:grid-cols-[1.2fr_1fr] ${sel("bluff")}`}
       >
-        <div className="p-8 md:p-10">
+        <div className="flex flex-col justify-center px-6 py-4 md:px-8">
           <div className="label text-accent">Recommended</div>
-          <h3 className="display mt-3 -skew-x-[7deg] text-[clamp(4rem,9vw,7rem)]">Bluff.</h3>
-          <p className="mt-3 text-lg font-medium">A card game about lying.</p>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">{BLURB.bluff} Reading your opponent beats calculating.</p>
+          <h3 className="display mt-1 -skew-x-[7deg] text-[clamp(2.75rem,5vw,4rem)]">Bluff.</h3>
+          <p className="mt-1 font-medium">A card game about lying.</p>
+          <p className="mt-1 max-w-md text-sm leading-snug text-muted">{BLURB.bluff} Reading your opponent beats calculating.</p>
         </div>
-        <div className="relative flex min-h-[240px] items-center justify-center border-t-2 border-fg bg-[radial-gradient(circle_at_50%_60%,color-mix(in_srgb,var(--cL)_22%,transparent),transparent_60%)] md:border-l-2 md:border-t-0">
-          <div className="relative h-44 w-64">
+        <div className="relative flex min-h-[150px] items-center justify-center border-t-2 border-fg bg-[radial-gradient(circle_at_50%_60%,color-mix(in_srgb,var(--cL)_22%,transparent),transparent_60%)] md:border-l-2 md:border-t-0">
+          <div className="relative h-28 w-48">
             {[
-              { c: "K", cls: "border-cl text-cl", r: -14, x: -64, y: 12 },
+              { c: "K", cls: "border-cl text-cl", r: -14, x: -44, y: 8 },
               { c: "", cls: "border-fg bg-[repeating-linear-gradient(45deg,var(--cR)_0_6px,var(--bg)_6px_12px)]", r: 2, x: 0, y: -2 },
-              { c: "K", cls: "border-cl text-cl", r: 16, x: 64, y: 10 },
+              { c: "K", cls: "border-cl text-cl", r: 16, x: 44, y: 6 },
             ].map((k, i) => (
               <div
                 key={i}
-                className={`display absolute left-1/2 top-1/2 flex h-32 w-24 items-center justify-center border-2 bg-bg text-5xl ${k.cls}`}
+                className={`display absolute left-1/2 top-1/2 flex h-24 w-[4.5rem] items-center justify-center border-2 bg-bg text-4xl ${k.cls}`}
                 style={{ transform: `translate(calc(-50% + ${k.x}px), calc(-50% + ${k.y}px)) rotate(${k.r}deg)` }}
               >
                 {k.c}
               </div>
             ))}
-            <div className="display absolute left-1/2 top-[2%] -translate-x-1/2 -rotate-[10deg] border-2 border-bg bg-accent px-4 py-1 text-4xl text-bg shadow-[5px_5px_0_var(--bg)]">
+            <div className="display absolute left-1/2 -top-1 -translate-x-1/2 -rotate-[10deg] border-2 border-bg bg-accent px-3 py-0.5 text-2xl text-bg shadow-[5px_5px_0_var(--bg)]">
               Liar!
             </div>
           </div>
@@ -67,9 +67,9 @@ export function GamePicker({ value, onChange }: { value: GameId; onChange: (g: G
 
       {/* The classics */}
       <div className="w-full">
-        <div className="label mb-5 text-center text-muted">The classics</div>
-        <div className="grid gap-6 md:grid-cols-2">
-          <button type="button" onClick={() => onChange("connect4")} className={`hard-l flex items-center gap-5 border-2 bg-bg p-5 text-left transition ${sel("connect4")}`}>
+        <div className="label mb-3 text-center text-muted">The classics</div>
+        <div className="grid gap-5 md:grid-cols-2">
+          <button type="button" onClick={() => onChange("connect4")} className={`hard-l flex items-center gap-4 border-2 bg-bg px-4 py-3 text-left transition ${sel("connect4")}`}>
             <div className="grid shrink-0 grid-cols-7 gap-1 border-2 border-line p-1.5">
               {MINI_C4.join("").split("").map((v, i) => (
                 <div key={i} className={`h-3 w-3 rounded-full ${v === "1" ? "bg-cl" : v === "2" ? "bg-cr" : "bg-line"}`} />
@@ -80,7 +80,7 @@ export function GamePicker({ value, onChange }: { value: GameId; onChange: (g: G
               <p className="mt-1 text-sm text-muted">{BLURB.connect4}</p>
             </div>
           </button>
-          <button type="button" onClick={() => onChange("chess")} className={`hard-r flex items-center gap-5 border-2 bg-bg p-5 text-left transition ${sel("chess")}`}>
+          <button type="button" onClick={() => onChange("chess")} className={`hard-r flex items-center gap-4 border-2 bg-bg px-4 py-3 text-left transition ${sel("chess")}`}>
             <div className="grid shrink-0 grid-cols-5 border-2 border-line">
               {Array.from({ length: 25 }, (_, i) => {
                 const dark = (Math.floor(i / 5) + i) % 2 === 1;
@@ -114,7 +114,7 @@ export default function PlayPicker({ initialMode, initialGame = "bluff" }: { ini
   ];
 
   return (
-    <div className={`${AR} flex flex-col items-center gap-12 text-center`}>
+    <div className={`${AR} flex flex-col items-center gap-7 text-center`}>
       {!initialMode && (
       <div className="grid w-full gap-6 md:grid-cols-2">
         {modes.map((m) => {
@@ -135,7 +135,7 @@ export default function PlayPicker({ initialMode, initialGame = "bluff" }: { ini
       )}
 
       <div className="w-full">
-        <div className="al mb-4 tMU">Pick a game</div>
+        <div className="al mb-3 tMU">Pick a game</div>
         <GamePicker value={game} onChange={setGame} />
       </div>
 

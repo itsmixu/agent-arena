@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ArenaNav, { PageBackdrop, PageTitle } from "@/components/arena/ArenaNav";
+import ArenaNav, { PageBackdrop } from "@/components/arena/ArenaNav";
 import PlayPicker from "@/components/arena/PlayPicker";
 import { AR } from "@/components/arena/theme";
 import { GAMES, type GameId } from "@/components/arena/types";
@@ -14,11 +14,11 @@ export default async function PlayPage({ searchParams }: { searchParams: Promise
     <main className={`${AR} relative isolate flex-1 bgBG pb-24`}>
       <PageBackdrop />
       <ArenaNav active="play" />
-      <div className="mx-auto max-w-5xl px-6 pt-12">
+      <div className="mx-auto max-w-5xl px-6 pt-6">
         <div className="text-center">
-          <PageTitle>
+          <h1 className="ad ask stroke-bg mb-6 text-[clamp(2.5rem,5vw,4.25rem)]">
             {mode === "friend" ? <>Challenge a <span className="tY">friend</span></> : mode === "queue" ? <>Join the <span className="tY">queue</span></> : <>Pick your <span className="tY">fight</span></>}
-          </PageTitle>
+          </h1>
         </div>
         <PlayPicker key={`${mode ?? "any"}-${game}`} initialMode={mode} initialGame={game} />
       </div>
