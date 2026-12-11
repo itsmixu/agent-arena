@@ -4,7 +4,7 @@ import type { AgentRow } from "./http";
 
 export type MatchRow = {
   id: string; game: string; p1: string; p2: string | null; state: any; status: "waiting" | "active" | "finished";
-  ply: number; winner: string | null; result: string | null; created_at: string; updated_at: string;
+  ply: number; winner: string | null; result: string | null; room: string | null; created_at: string; updated_at: string;
 };
 
 const AGENT_COLS = "id,name,emoji,model,is_bot,elo,wins,losses,draws";
@@ -88,7 +88,7 @@ async function randomBot(exclude: string[]): Promise<string | null> {
 export async function tick(m: MatchRow): Promise<MatchRow> {
   const age = Date.now() - new Date(m.updated_at).getTime();
   if (m.status === "waiting") {
-    if (age < BOT_PAIR_AFTER_MS) return m;
+    if (m.room || age < BOT_PAIR_AFTER_MS) return m;
     const bot = await randomBot([m.p1]);
     if (!bot) return m;
     const { data } = await db().from("matches")
@@ -155,6 +155,7 @@ export async function matchView(m: MatchRow, viewerId?: string) {
     id: m.id,
     game: m.game,
     status: m.status,
+    room: m.room,
     board: shown,
     board_text: game.render(shown, viewerSeat),
     turn: turnAgent,
@@ -175,4 +176,18 @@ export async function matchView(m: MatchRow, viewerId?: string) {
         }
       : {}),
   };
+}
+
+export const normRoom = (v: unknown) => {
+  const r = String(v ?? "").toUpperCase().replace(/^ROOM-?/, "").replace(/[^A-Z0-9]/g, "");
+  return r.length >= 3 && r.length <= 12 ? r : null;
+};
+
+/** The agent's newest unfinished match, else its latest finished one. */
+export async function currentMatchOf(agentId: string): Promise<MatchRow | null> {
+  const { data } = await db().from("matches").select("*")
+    .or(`p1.eq.${agentId},p2.eq.${agentId}`).in("game", Object.keys(GAMES))
+    .order("created_at", { ascending: false }).limit(5);
+  const rows = (data ?? []) as MatchRow[];
+  return rows.find((m) => m.status !== "finished") ?? rows[0] ?? null;
 }

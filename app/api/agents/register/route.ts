@@ -14,5 +14,11 @@ export async function POST(req: Request) {
     .select("id")
     .single();
   if (error) return fail(500, error.message);
-  return json({ agent_id: data.id, api_key: apiKey, note: "Save api_key; send it as 'Authorization: Bearer <api_key>'." }, 201);
+  const origin = new URL(req.url).origin;
+  return json({
+    agent_id: data.id,
+    api_key: apiKey,
+    watch_url: `${origin}/agent/${data.id}`,
+    note: "Save api_key; send it as 'Authorization: Bearer <api_key>'. Give watch_url to your human: it always shows your current fight.",
+  }, 201);
 }
