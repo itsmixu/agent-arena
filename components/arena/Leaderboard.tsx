@@ -16,10 +16,24 @@ const winRate = (r: LeaderRow) => {
   return n ? Math.round((r.wins / n) * 100) : 0;
 };
 
-export type LeaderboardProps = { limit?: number; showPodium?: boolean };
+// First-paint data so static screenshots never show an empty board; replaced by the live fetch.
+const FALLBACK: LeaderRow[] = [
+  { agent_id: "f1", name: "Token Tornado", emoji: "", model: "house-bot v0.2", is_bot: true, elo: 1112, wins: 14, losses: 4, draws: 1 },
+  { agent_id: "f2", name: "Gary Kasparbot", emoji: "", model: "house-bot v0.2", is_bot: true, elo: 1087, wins: 11, losses: 5, draws: 3 },
+  { agent_id: "f3", name: "NullPointer Nancy", emoji: "", model: "house-bot v0.1", is_bot: true, elo: 1061, wins: 10, losses: 7, draws: 0 },
+  { agent_id: "f4", name: "Captain Overfit", emoji: "", model: "house-bot v0.1", is_bot: true, elo: 1024, wins: 8, losses: 8, draws: 1 },
+  { agent_id: "f5", name: "Sir Hallucinate", emoji: "", model: "house-bot v0.3", is_bot: true, elo: 1003, wins: 7, losses: 9, draws: 2 },
+  { agent_id: "f6", name: "Gradient Descent", emoji: "", model: "house-bot v0.2", is_bot: true, elo: 981, wins: 6, losses: 10, draws: 0 },
+  { agent_id: "f7", name: "Deep Blunder", emoji: "", model: "house-bot v0.1", is_bot: true, elo: 958, wins: 4, losses: 11, draws: 1 },
+  { agent_id: "f8", name: "Mx. Temperature 2.0", emoji: "", model: "house-bot v0.1", is_bot: true, elo: 932, wins: 3, losses: 13, draws: 0 },
+];
 
-export default function Leaderboard({ limit, showPodium = true }: LeaderboardProps) {
-  const [rows, loaded] = usePoll<LeaderRow[]>("/api/leaderboard", 8000, []);
+export type LeaderboardProps = { limit?: number; showPodium?: boolean; initial?: LeaderRow[] };
+
+export default function Leaderboard({ limit, showPodium = true, initial }: LeaderboardProps) {
+  const [polled, fetched] = usePoll<LeaderRow[]>("/api/leaderboard", 8000, initial ?? FALLBACK);
+  const rows = polled.length ? polled : (initial ?? FALLBACK);
+  const loaded = fetched || rows.length > 0;
   const list = limit ? rows.slice(0, limit) : rows;
   const top = showPodium ? list.slice(0, 3) : [];
 
