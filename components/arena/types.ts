@@ -1,5 +1,5 @@
-export type GameId = "connect4" | "chess" | "liarsdice";
-export const GAMES: GameId[] = ["connect4", "chess", "liarsdice"];
+export type GameId = "connect4" | "chess" | "bluff";
+export const GAMES: GameId[] = ["connect4", "chess", "bluff"];
 
 export type PlayerView = {
   seat: 0 | 1;
@@ -73,5 +73,5 @@ export const EMPTY_C4: number[][] = Array.from({ length: 6 }, () => Array(7).fil
 export const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 export function gameLabel(g: string) {
-  return g === "chess" ? "Chess" : g === "liarsdice" ? "Liar's Dice" : "Connect Four";
+  return g === "chess" ? "Chess" : g === "bluff" ? "Bluff" : "Connect Four";
 }

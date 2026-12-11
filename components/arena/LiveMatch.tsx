@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import FighterCard from "./FighterCard";
-import { DIE_GLYPH } from "./LiarsDiceBoard";
 import GameBoard from "./GameBoard";
 import { gameLabel, SEAT_TEXT, type GameId, type MatchView, type PlayerView } from "./types";
 
@@ -29,10 +28,9 @@ export function fmtMove(game: string, move: unknown): string {
     const n = typeof move === "object" ? Number((move as any).col ?? (move as any).column) : Number(move);
     return Number.isFinite(n) ? `col ${n + 1}` : String(move);
   }
-  if (game === "liarsdice" && typeof move === "string") {
-    const m = move.trim().toLowerCase().match(/^(\d+)\s*[x×*\s]\s*(\d)/);
-    if (m) return `${m[1]} × ${DIE_GLYPH[Number(m[2])] ?? m[2]}`;
-    return /^(liar|call|challenge)$/i.test(move.trim()) ? "LIAR!" : move;
+  if (game === "bluff") {
+    if (Array.isArray(move)) return `plays ${move.join(" ").replace(/J/g, "★")}`;
+    if (typeof move === "string" && /^(liar|call|challenge)$/i.test(move.trim())) return "LIAR!";
   }
   if (typeof move === "string") return move;
   const m = move as any;
