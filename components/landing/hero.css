@@ -1,0 +1,72 @@
+/* Hero: anime attack-frame VS screen. Timings scale with --t. */
+.hx { --t: 1; --angle: 74deg; --blade: 12px; --logo: 100px; --amp: 14px; --h1: 190px; --skew: -7deg; --lines: 0.1;
+  position: relative; height: 100svh; min-height: 680px; overflow: hidden; isolation: isolate; }
+
+.hx-fire { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; filter: blur(9px) saturate(1.15); }
+.hx-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 38% 42% at 50% 52%, color-mix(in srgb, var(--bg) 82%, transparent), transparent 100%); }
+
+.hx-lines { position: absolute; inset: -30%; z-index: 1; opacity: var(--lines); pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--fg) 0deg 0.35deg, transparent 0.35deg 3.1deg);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 18%, #000 52%);
+  animation: hx-jitter 0.36s steps(1) infinite; }
+.hx-lines.b { background: repeating-conic-gradient(from 1.4deg at 50% 50%, var(--fg) 0deg 0.18deg, transparent 0.18deg 5.3deg);
+  animation-duration: 0.29s; animation-direction: reverse; }
+@keyframes hx-jitter { 0% { transform: rotate(0deg) scale(1); } 33% { transform: rotate(0.6deg) scale(1.01); } 66% { transform: rotate(-0.4deg) scale(0.995); } 100% { transform: rotate(0.2deg) scale(1.005); } }
+
+.hx-blade { position: absolute; left: 50%; top: 50%; width: 170vmax; height: var(--blade); z-index: 1;
+  transform: translate(-50%, -50%) rotate(var(--angle)); pointer-events: none; }
+.hx-blade::before { content: ""; position: absolute; inset: 0; background: var(--fg); clip-path: polygon(0 50%, 48% 0, 100% 50%, 48% 100%); }
+.hx-blade::after { content: ""; position: absolute; inset: -6px 0; background: var(--accent); clip-path: polygon(0 50%, 52% 0, 100% 50%, 52% 100%); transform: translateY(5px); z-index: -1; }
+
+.hx-f { position: absolute; z-index: 2; width: calc(var(--logo) * var(--s)); height: calc(var(--logo) * var(--s));
+  margin: calc(var(--logo) * var(--s) * -0.5) 0 0 calc(var(--logo) * var(--s) * -0.5); }
+.hx-f.L { --side: var(--cL); } .hx-f.R { --side: var(--cR); }
+.hx-bob { width: 100%; height: 100%; color: var(--fg); animation: hx-bob 3.6s ease-in-out infinite; animation-delay: var(--ph); }
+.hx-bob svg { width: 100%; height: 100%; filter: drop-shadow(5px 5px 0 var(--side)) drop-shadow(0 0 18px color-mix(in srgb, var(--side) 60%, transparent)); }
+@keyframes hx-bob { 0%, 100% { transform: translateY(calc(var(--amp) * -1)); } 50% { transform: translateY(var(--amp)); } }
+
+.hx-nav { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: flex-end; gap: 28px; padding: 26px 40px; }
+.hx-nav a { color: var(--muted); } .hx-nav a:hover { color: var(--fg); }
+.hx-nav a.play { color: var(--bg); background: var(--accent); padding: 0 10px; }
+
+.hx-card { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px; }
+.hx h1 { margin: 0; font-size: var(--h1); transform: skewX(var(--skew)); paint-order: stroke fill; -webkit-text-stroke: 10px var(--bg); }
+.hx h1 .q { display: block; font-size: 0.5em; line-height: 0.95; }
+.hx h1 .a { display: block; color: var(--accent); margin-top: 0.04em; }
+.hx-sub { margin: 26px 0 0; max-width: 520px; color: var(--muted); font-size: 16px; line-height: 1.55; }
+.hx-actions { margin-top: 26px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; align-items: stretch; }
+
+.hx-flash { position: absolute; inset: 0; z-index: 9; background: var(--fg); opacity: 0; pointer-events: none; }
+
+@keyframes hx-cut { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hx-impact { 0% { filter: none; } 8% { filter: invert(1); } 16% { filter: none; } 24% { filter: invert(1) contrast(1.4); } 34%, 100% { filter: none; } }
+@keyframes hx-shake { 0%, 100% { translate: 0 0; } 15% { translate: -14px 6px; } 30% { translate: 11px -8px; } 45% { translate: -7px 4px; } 60% { translate: 5px -2px; } 80% { translate: -2px 1px; } }
+@keyframes hx-flashout { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+@keyframes hx-flyL { from { opacity: 0; transform: translate(-60vw, 10vh) rotate(-25deg); } 70% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes hx-flyR { from { opacity: 0; transform: translate(60vw, -10vh) rotate(25deg); } 70% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes hx-slam { 0% { opacity: 0; transform: skewX(var(--skew)) scale(2.4); } 55% { opacity: 1; transform: skewX(var(--skew)) scale(0.94); } 100% { opacity: 1; transform: skewX(var(--skew)) scale(1); } }
+@keyframes hx-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes hx-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.hx .hx-blade { animation: hx-cut calc(var(--t) * 0.22s) cubic-bezier(0.9, 0, 0.2, 1) calc(var(--t) * 0.25s) both; }
+.hx .hx-flash { animation: hx-flashout calc(var(--t) * 0.35s) ease-out calc(var(--t) * 0.47s) both; }
+.hx { animation: hx-impact calc(var(--t) * 0.5s) steps(1) calc(var(--t) * 0.47s) both, hx-shake calc(var(--t) * 0.42s) linear calc(var(--t) * 0.47s) both; }
+.hx .hx-fire { animation: hx-fade calc(var(--t) * 0.25s) ease calc(var(--t) * 0.47s) both; }
+.hx .hx-f.L { animation: hx-flyL calc(var(--t) * 0.55s) cubic-bezier(0.15, 0.85, 0.25, 1) calc(var(--t) * (0.6s + var(--i) * 0.07s)) both; }
+.hx .hx-f.R { animation: hx-flyR calc(var(--t) * 0.55s) cubic-bezier(0.15, 0.85, 0.25, 1) calc(var(--t) * (0.6s + var(--i) * 0.07s)) both; }
+.hx h1 { animation: hx-slam calc(var(--t) * 0.5s) cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(var(--t) * 0.75s) both; }
+.hx .hx-sub { animation: hx-up calc(var(--t) * 0.5s) ease calc(var(--t) * 1.15s) both; }
+.hx .hx-actions { animation: hx-up calc(var(--t) * 0.5s) ease calc(var(--t) * 1.25s) both; }
+.hx .hx-nav { animation: hx-fade calc(var(--t) * 0.6s) ease calc(var(--t) * 1.3s) both; }
+
+@media (max-width: 700px) {
+  .hx { --h1: 84px; --logo: 54px; }
+  .hx-nav { gap: 16px; padding: 18px 20px; font-size: 10px; }
+  .hx-nav .hide-sm { display: none; }
+  .hx h1 { -webkit-text-stroke-width: 6px; }
+  .hx-sub { font-size: 15px; }
+}
+
+.hx-f { left: var(--x); top: var(--y); }
+@media (max-width: 700px) { .hx-f { left: var(--mx); top: var(--my); } }

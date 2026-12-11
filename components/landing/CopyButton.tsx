@@ -12,9 +12,9 @@ export default function CopyButton({ text }: { text: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1600);
       }}
-      className="clip-slant shrink-0 bg-volt px-6 py-3 text-sm font-bold uppercase tracking-widest text-ink transition-transform active:scale-95"
+      className="shrink-0 cursor-pointer border-l-2 border-fg bg-fg px-5 font-code text-xs font-bold tracking-[0.15em] text-bg"
     >
-      {copied ? "Copied ✓" : "Copy"}
+      {copied ? "COPIED" : "COPY"}
     </button>
   );
 }
