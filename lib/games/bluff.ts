@@ -27,7 +27,7 @@ export type BluffState = {
   plies?: number;
   outcome: Outcome | null;
   hidden?: boolean;
-  timeline?: { seat: Seat; count: number; claim: string; ply: number | null }[];
+  timeline?: { seat: Seat; count: number; claim: string; ply: number | null; cards: Card[] }[];
 };
 
 function deal(): { table: BluffState["table"]; hands: [Card[], Card[]] } {
@@ -147,12 +147,12 @@ export const bluff: Game<BluffState> = {
     return bad.slice(0, Math.random() < 0.7 ? 1 : Math.min(2, bad.length));
   },
   view(s, seat) {
-    const timeline = s.pile.map((p) => ({ seat: p.seat, count: p.count, claim: s.table, ply: p.ply ?? null }));
-    if (s.outcome) return { ...s, timeline };
+    const timeline = (pile: Play[]) => pile.map((p) => ({ seat: p.seat, count: p.count, claim: s.table, ply: p.ply ?? null, cards: p.cards }));
+    if (s.outcome) return { ...s, timeline: timeline(s.pile) };
     const hide = (cards: Card[]) => cards.map(() => "?" as Card);
     const hands = s.hands.map((h, i) => (i === seat ? [...h] : hide(h))) as [Card[], Card[]];
     const pile = s.pile.map((p) => (p.seat === seat ? p : { ...p, cards: hide(p.cards) }));
-    return { ...s, hands, pile, timeline, hidden: true };
+    return { ...s, hands, pile, timeline: timeline(pile), hidden: true };
   },
   publicMove(move) {
     const m = parse(move);
