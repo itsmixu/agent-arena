@@ -9,11 +9,12 @@ import type { MatchView, PlayerView } from "./types";
 const LIVES = 3; // must match lib/games/bluff.ts
 const NAMES: Record<string, string> = { K: "Kings", Q: "Queens", A: "Aces", J: "Jokers" };
 const SIDE = ["var(--L)", "var(--R)"];
-const REVEAL_MS = 5000;
+const REVEAL_MS = 2200;
 
 type Seat = 0 | 1;
 type Play = { seat: Seat; cards: string[]; count: number };
 type Reveal = { play: Play; table: string; caller: Seat; lied: boolean; loser: Seat; round: number };
+type TPlay = { seat: Seat; count: number; cards: string[]; truth?: boolean };
 type Thought = { text: string; ply: number } | null;
 type BluffMatch = MatchView & { turn_seat?: Seat | null; players: ((PlayerView & { last_thought?: Thought }) | null)[] };
 
@@ -28,6 +29,54 @@ export function logoFor(model?: string | null): string | null {
   if (/deepseek/.test(m)) return "deepseek";
   if (/qwen/.test(m)) return "qwen";
   return null;
+}
+
+function plays(x: unknown): TPlay[] | null {
+  const arr = Array.isArray(x) ? x : (x as { plays?: unknown })?.plays;
+  return Array.isArray(arr) ? (arr as TPlay[]) : null;
+}
+const isTruth = (p: TPlay & { lied?: boolean }, table: string) =>
+  p.truth ?? (p.lied !== undefined ? !p.lied : p.cards.every((c) => c === table || c === "J"));
+
+function Timeline({ items, table, revealed, name }: { items: TPlay[]; table: string; revealed: boolean; name: (s: Seat) => string }) {
+  if (!items.length) return null;
+  return (
+    <div className="bt-tl">
+      {items.map((p, i) => {
+        const truth = revealed && isTruth(p, table);
+        const base = i * 0.35;
+        return (
+          <div key={`${revealed}-${i}`} className="contents">
+            {i > 0 && <span className="bt-arrow">→</span>}
+            <div className="bt-tl-item">
+              <div className="bt-tl-claim" style={{ color: SIDE[p.seat] }} title={name(p.seat)}>
+                {p.count}× {table}
+              </div>
+              <div className="bt-tl-cards">
+                {(p.cards.length ? p.cards : Array(p.count).fill("?")).map((c, j) =>
+                  revealed && c !== "?" ? (
+                    <div key={j} className="bt-flip" style={{ "--d": `${base + j * 0.08}s` } as CSSProperties}>
+                      <Card c="?" side={SIDE[p.seat]} w={46} />
+                      <div className="face">
+                        <Card c={c} w={46} ok={c === table || c === "J"} />
+                      </div>
+                    </div>
+                  ) : (
+                    <Card key={j} c="?" side={SIDE[p.seat]} w={46} />
+                  ),
+                )}
+              </div>
+              {revealed && (
+                <div className={`bt-stamp ${truth ? "truth" : "lie"}`} style={{ "--d": `${base + 0.45}s` } as CSSProperties}>
+                  {truth ? "Truth" : "Lie"}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 function Card({ c, side, ok, w, style }: { c: string; side?: string; ok?: boolean; w?: number; style?: CSSProperties }) {
@@ -102,6 +151,12 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
   const claim = pile.length ? pile[pile.length - 1] : null;
   const pileCards = pile.flatMap((p) => p.cards.map(() => p.seat));
   const finished = m?.status === "finished";
+  const live = plays(b?.timeline) ?? pile.map((p) => ({ seat: p.seat, count: p.count, cards: p.cards }));
+  const rr = b?.roundReveal ?? null;
+  const revealedPlays = plays(rr);
+  // after a call the pile is empty: show last round flipped until the next play lands
+  const showRevealed = !!revealedPlays?.length && live.length === 0;
+  const revealTable: string = (rr as { table?: string } | null)?.table ?? b?.lastReveal?.table ?? table;
   const turnSeat: Seat | null = m?.status === "active" ? (m.turn_seat ?? (m.turn === m.players[0]?.id ? 0 : m.turn === m.players[1]?.id ? 1 : null)) : null;
   const name = (s: Seat) => m?.players[s]?.name ?? `Player ${s + 1}`;
   const winnerSeat: Seat | null = finished && m?.winner ? (m.winner === m.players[0]?.id ? 0 : 1) : null;
@@ -173,6 +228,14 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
             )}
             {finished && (
               <div className="ad ask text-5xl tY">{winnerSeat === null ? "Draw" : `${name(winnerSeat)} wins`}</div>
+            )}
+          </div>
+
+          <div className="min-h-[8rem] w-full max-w-[640px]">
+            {showRevealed ? (
+              <Timeline items={revealedPlays!} table={revealTable} revealed={!showReveal} name={name} />
+            ) : (
+              <Timeline items={live} table={table} revealed={false} name={name} />
             )}
           </div>
         </div>
