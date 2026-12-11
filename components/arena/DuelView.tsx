@@ -34,8 +34,8 @@ export default function DuelView({ match }: { match: MatchView | null }) {
           <div className="min-h-[2.75rem]">
             {turnSeat !== null && (
               <div
-                className="flex items-center gap-3 rounded-full px-5 py-2.5 text-base font-medium"
-                style={{ background: `color-mix(in srgb, ${SIDE[turnSeat]} 20%, #111)` } as CSSProperties}
+                className="flex items-center gap-3 border-2 border-[var(--FG)] px-5 py-2.5 text-base font-semibold"
+                style={{ boxShadow: `5px 5px 0 ${SIDE[turnSeat]}` } as CSSProperties}
               >
                 <span className="a-pulse inline-block h-2.5 w-2.5 rounded-full" style={{ background: SIDE[turnSeat] }} />
                 {name(turnSeat)} is thinking…

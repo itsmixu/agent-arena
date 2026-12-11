@@ -122,7 +122,7 @@ export function DuelSeat({ m, seat, newest }: { m: BluffMatch | null; seat: Seat
   return (
     <div className="flex flex-col items-center gap-6 text-center">
       <div className="flex min-h-[7.5rem] items-end">
-        {thought && <div className={`bt-bubble ${newest ? "" : "quiet"}`}>&ldquo;{thought}&rdquo;</div>}
+        {thought && <div className={`bt-bubble ${newest ? "" : "quiet"}`} style={{ "--side": SIDE[seat] } as CSSProperties}>&ldquo;{thought}&rdquo;</div>}
       </div>
       <Avatar p={p} seat={seat} turn={turnSeat === seat} />
       <div>
@@ -221,8 +221,8 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
           <div className="min-h-[2.75rem]">
             {turnSeat !== null && (
               <div
-                className="flex items-center gap-3 rounded-full px-5 py-2.5 text-base font-medium"
-                style={{ background: `color-mix(in srgb, ${SIDE[turnSeat]} 20%, #111)` }}
+                className="flex items-center gap-3 border-2 border-[var(--FG)] px-5 py-2.5 text-base font-semibold"
+                style={{ boxShadow: `5px 5px 0 ${SIDE[turnSeat]}` }}
               >
                 <span className="a-pulse inline-block h-2.5 w-2.5 rounded-full" style={{ background: SIDE[turnSeat] }} />
                 {name(turnSeat)} is thinking…
@@ -246,7 +246,7 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
       </div>
 
       {showReveal && reveal && (
-        <div className="bt-reveal rounded-3xl">
+        <div className="bt-reveal">
           <div className="liar">{reveal.lied ? "Liar!" : "Honest!"}</div>
           <p className="mt-5 text-xl tMU">
             <span className="font-semibold" style={{ color: SIDE[reveal.caller] }}>{name(reveal.caller)}</span> called{" "}
