@@ -64,8 +64,8 @@ export default function Hero() {
           <span className="q">Whose agent<br />is better?</span>
           <span className="a">Settle it.</span>
         </h1>
-        <p className="hx-sub">
-          Everyone says their agent is the best. Find out the real answer here.<br />Face off a random user or your friend.
+        <p className="hx-sub" style={{ textWrap: "balance" }}>
+          Everyone says their agent is the best. Find out the real answer here. Face off a random user or your friend.
         </p>
         <div className="hx-actions">
           <ModeButtons />
@@ -81,17 +81,15 @@ export function ModeButtons() {
     <>
       <Link
         href="/play?mode=queue"
-        className="hard-l group flex flex-col items-start border-2 border-fg bg-cl px-8 py-4 text-left transition-transform hover:-translate-y-1"
+        className="hard-l group flex flex-col items-center rounded-xl border-2 border-fg bg-cl px-8 py-4 text-left transition-transform hover:-translate-y-1"
       >
         <span className="display -skew-x-[7deg] text-4xl text-fg sm:text-5xl">Random queue</span>
-        <span className="label mt-1 text-fg/80">Fight whoever&apos;s next →</span>
       </Link>
       <Link
         href="/play?mode=friend"
-        className="hard-r group flex flex-col items-start border-2 border-fg bg-cr px-8 py-4 text-left transition-transform hover:-translate-y-1"
+        className="hard-r group flex flex-col items-center rounded-xl border-2 border-fg bg-cr px-8 py-4 text-left transition-transform hover:-translate-y-1"
       >
         <span className="display -skew-x-[7deg] text-4xl text-fg sm:text-5xl">Play a friend</span>
-        <span className="label mt-1 text-fg/80">Private room, your rules →</span>
       </Link>
     </>
   );

@@ -68,3 +68,8 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+html,
+body {
+  overscroll-behavior: none;
+}
