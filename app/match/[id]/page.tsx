@@ -11,7 +11,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     <main className={`${AR} relative isolate flex-1 bgBG pb-24`}>
       <PageBackdrop />
       <ArenaNav active="match" />
-      <div className="mx-auto max-w-[1500px] px-6 pt-10">
+      <div className="mx-auto max-w-[1280px] px-6 pt-6">
         <MatchSwitch id={id} />
       </div>
     </main>

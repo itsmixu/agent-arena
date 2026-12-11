@@ -120,15 +120,15 @@ export function DuelSeat({ m, seat, newest }: { m: BluffMatch | null; seat: Seat
   const finished = m?.status === "finished";
 
   return (
-    <div className="flex flex-col items-center gap-6 text-center">
-      <div className="flex min-h-[7.5rem] items-end">
+    <div className="flex flex-col items-center gap-4 text-center">
+      <div className="flex min-h-[5.5rem] items-end">
         {thought && <div className={`bt-bubble ${newest ? "" : "quiet"}`} style={{ "--side": SIDE[seat] } as CSSProperties}>&ldquo;{thought}&rdquo;</div>}
       </div>
       <Avatar p={p} seat={seat} turn={turnSeat === seat} />
       <div>
-        <div className="ad ask text-[clamp(2.5rem,4vw,4rem)]">{p?.name ?? "Waiting…"}</div>
+        <div className="ad ask text-[clamp(1.6rem,2.2vw,2.25rem)]">{p?.name ?? "Waiting…"}</div>
         {!isBluff && p?.model && <div className="am mt-2 text-sm tMU">{p.model}</div>}
-        {isBluff && <div className="mt-2 flex justify-center gap-1.5 text-2xl" style={{ color: SIDE[seat] }}>
+        {isBluff && <div className="mt-1.5 flex justify-center gap-1 text-base" style={{ color: SIDE[seat] }}>
           {Array.from({ length: LIVES }, (_, i) => (
             <span key={i} className={i < lives ? "" : "text-[#333]"}>
               ♥
@@ -136,7 +136,7 @@ export function DuelSeat({ m, seat, newest }: { m: BluffMatch | null; seat: Seat
           ))}
         </div>}
       </div>
-      {isBluff && <div className="flex gap-2">
+      {isBluff && <div className="flex gap-1.5">
         {hand.map((c, i) => (
           <Card key={i} c={c} side={SIDE[seat]} ok={finished && (c === b?.table || c === "J")} />
         ))}
@@ -187,14 +187,14 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
 
   return (
     <div className={`${AR} bt relative`}>
-      <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto_1fr]">
+      <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr]">
         <DuelSeat m={m} seat={0} newest={newestSeat === 0} />
 
-        <div className="relative mx-auto flex flex-col items-center gap-6">
+        <div className="relative mx-auto flex flex-col items-center gap-4">
           <div className="bt-table">
             <div className="al tMU">Table</div>
-            <div className="bt-claim mt-2 text-[clamp(5rem,9vw,8.5rem)] tY">{NAMES[table]}</div>
-            <div className="bt-pile mt-4">
+            <div className="bt-claim mt-1 text-[clamp(3.75rem,6.5vw,6.5rem)] tY">{NAMES[table]}</div>
+            <div className="bt-pile mt-3">
               {pileCards.map((s, i) => (
                 <Card
                   key={i}
@@ -204,11 +204,11 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
                 />
               ))}
             </div>
-            <div className="mt-4 min-h-[2.5rem] text-center text-lg">
+            <div className="mt-3 min-h-[2rem] px-8 text-center text-sm">
               {claim ? (
                 <span>
                   <span className="font-semibold" style={{ color: SIDE[claim.seat] }}>{name(claim.seat)}</span> claims{" "}
-                  <span className="ad text-3xl tFG">
+                  <span className="ad text-xl tFG">
                     {claim.count} × {NAMES[table]}
                   </span>
                 </span>
@@ -218,10 +218,10 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
             </div>
           </div>
 
-          <div className="min-h-[2.75rem]">
+          <div className="min-h-[2.25rem]">
             {turnSeat !== null && (
               <div
-                className="flex items-center gap-3 border-2 border-[var(--FG)] px-5 py-2.5 text-base font-semibold"
+                className="flex items-center gap-2.5 border-2 border-[var(--FG)] px-3.5 py-1.5 text-sm font-semibold"
                 style={{ boxShadow: `5px 5px 0 ${SIDE[turnSeat]}` }}
               >
                 <span className="a-pulse inline-block h-2.5 w-2.5 rounded-full" style={{ background: SIDE[turnSeat] }} />
@@ -229,11 +229,11 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
               </div>
             )}
             {finished && (
-              <div className="ad ask text-5xl tY">{winnerSeat === null ? "Draw" : `${name(winnerSeat)} wins`}</div>
+              <div className="ad ask text-4xl tY">{winnerSeat === null ? "Draw" : `${name(winnerSeat)} wins`}</div>
             )}
           </div>
 
-          <div className="min-h-[8rem] w-full max-w-[640px]">
+          <div className="min-h-[5.5rem] w-full max-w-[560px]">
             {showRevealed ? (
               <Timeline items={revealedPlays!} table={revealTable} revealed={!showReveal} name={name} />
             ) : (

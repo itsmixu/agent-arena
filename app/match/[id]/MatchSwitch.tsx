@@ -14,7 +14,9 @@ export default function MatchSwitch({ id }: { id: string }) {
   return (
     <>
       <div className="bd" data-turn={turn ?? "none"} data-win={win ?? "none"} aria-hidden>
-        <div className="bd-win" />
+        <div className="bd-blob b1" />
+        <div className="bd-blob b2" />
+        <div className="bd-blob b3" />
       </div>
       <DuelView match={m} />
     </>

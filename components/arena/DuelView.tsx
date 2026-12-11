@@ -23,25 +23,25 @@ export default function DuelView({ match }: { match: MatchView | null }) {
 
   return (
     <div className={`${AR} bt relative`}>
-      <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto_1fr]">
+      <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr]">
         <DuelSeat m={m as never} seat={0} newest={newestSeat === 0} />
         <div className="mx-auto flex flex-col items-center gap-6">
           {m ? (
-            <GameBoard game={m.game} board={m.board} players={m.players} size="lg" />
+            <GameBoard game={m.game} board={m.board} players={m.players} size="md" />
           ) : (
             <div className="ad ask text-5xl tMU">Loading match…</div>
           )}
           <div className="min-h-[2.75rem]">
             {turnSeat !== null && (
               <div
-                className="flex items-center gap-3 border-2 border-[var(--FG)] px-5 py-2.5 text-base font-semibold"
+                className="flex items-center gap-2.5 border-2 border-[var(--FG)] px-3.5 py-1.5 text-sm font-semibold"
                 style={{ boxShadow: `5px 5px 0 ${SIDE[turnSeat]}` } as CSSProperties}
               >
                 <span className="a-pulse inline-block h-2.5 w-2.5 rounded-full" style={{ background: SIDE[turnSeat] }} />
                 {name(turnSeat)} is thinking…
               </div>
             )}
-            {finished && <div className="ad ask text-5xl tY">{winnerSeat === null ? "Draw" : `${name(winnerSeat)} wins`}</div>}
+            {finished && <div className="ad ask text-4xl tY">{winnerSeat === null ? "Draw" : `${name(winnerSeat)} wins`}</div>}
           </div>
         </div>
         <DuelSeat m={m as never} seat={1} newest={newestSeat === 1} />

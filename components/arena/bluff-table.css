@@ -1,5 +1,5 @@
 /* Bluff match page: calm card-table scene (DESIGN.md palette). */
-.bt { --cardW: 58px; }
+.bt { --cardW: 38px; }
 .bt-card { width: var(--w, var(--cardW)); height: calc(var(--w, var(--cardW)) * 1.42); border-radius: calc(var(--w, var(--cardW)) * 0.12);
   flex: none; position: relative; display: grid; place-items: center; background: #f3efe6; color: #141414;
   border: 2px solid var(--FG); box-shadow: 3px 3px 0 var(--Y); }
@@ -12,24 +12,24 @@
 .bt-card.back::after { content: ""; position: absolute; inset: 5px; border-radius: inherit; opacity: 0.85;
   background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--side) 60%, transparent) 0 3px, transparent 3px 8px); }
 
-.bt-av { width: clamp(180px, 19vw, 290px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: var(--FG);
-  background: var(--BG); border: 3px solid var(--FG); box-shadow: 10px 10px 0 var(--side); }
+.bt-av { width: clamp(104px, 9.5vw, 144px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: var(--FG);
+  background: var(--BG); border: 2px solid var(--FG); box-shadow: 6px 6px 0 var(--side); }
 .bt-av svg { width: 54%; height: 54%; }
-.bt-av .init { font-family: var(--ff-anton), Anton, sans-serif; font-size: 5rem; }
+.bt-av .init { font-family: var(--ff-anton), Anton, sans-serif; font-size: 3rem; }
 .bt-av.turn { animation: bt-ring 1.4s ease-in-out infinite; }
-@keyframes bt-ring { 50% { box-shadow: 16px 16px 0 var(--side); border-color: var(--Y); } }
+@keyframes bt-ring { 50% { box-shadow: 10px 10px 0 var(--side); border-color: var(--Y); } }
 
-.bt-bubble { position: relative; background: var(--FG); color: #070707; border: 2px solid var(--FG); padding: 18px 22px;
-  font-size: clamp(18px, 1.6vw, 23px); line-height: 1.4; font-weight: 600; max-width: 440px; box-shadow: 6px 6px 0 var(--side, var(--Y)); }
-.bt-bubble::after { content: ""; position: absolute; bottom: -11px; left: 50%; margin-left: -11px; border: 11px solid transparent; border-top-color: var(--FG); border-bottom: 0; }
+.bt-bubble { position: relative; background: var(--FG); color: #070707; border: 2px solid var(--FG); padding: 11px 15px;
+  font-size: clamp(14px, 1.05vw, 16px); line-height: 1.4; font-weight: 600; max-width: 300px; box-shadow: 4px 4px 0 var(--side, var(--Y)); }
+.bt-bubble::after { content: ""; position: absolute; bottom: -9px; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--FG); border-bottom: 0; }
 .bt-bubble.quiet { opacity: 0.6; }
 
-.bt-table { position: relative; width: min(540px, 90vw); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+.bt-table { position: relative; width: min(430px, 86vw, 52vh); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: var(--BG); border: 2px solid var(--FG); box-shadow: -10px 10px 0 var(--L), 10px 10px 0 var(--R); }
 .bt-claim { font-family: var(--ff-anton), Anton, Impact, sans-serif; text-transform: uppercase; line-height: 0.85; transform: skewX(-7deg); text-align: center;
   paint-order: stroke fill; -webkit-text-stroke: 8px var(--BG); }
-.bt-pile { position: relative; width: 180px; height: 120px; }
-.bt-pile .bt-card { position: absolute; left: 50%; top: 50%; --w: 58px; }
+.bt-pile { position: relative; width: 140px; height: 84px; }
+.bt-pile .bt-card { position: absolute; left: 50%; top: 50%; --w: 40px; }
 
 .bt-reveal { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   background: var(--BG); border: 2px solid var(--Y); animation: bt-in 0.25s ease-out both; }
@@ -39,42 +39,44 @@
 @keyframes bt-slam { 0% { transform: skewX(-7deg) scale(2.2); opacity: 0; } 60% { transform: skewX(-7deg) scale(0.95); opacity: 1; } 100% { transform: skewX(-7deg) scale(1); } }
 
 /* round timeline under the table */
-.bt-tl { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.bt-tl { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .bt-tl-item { display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; }
-.bt-tl-claim { font-family: var(--ff-anton), Anton, sans-serif; font-size: 26px; text-transform: uppercase; line-height: 1; }
+.bt-tl-claim { font-family: var(--ff-anton), Anton, sans-serif; font-size: 18px; text-transform: uppercase; line-height: 1; }
 .bt-tl-cards { display: flex; gap: 4px; perspective: 600px; }
-.bt-flip { --w: 46px; width: var(--w); height: calc(var(--w) * 1.42); position: relative; transform-style: preserve-3d;
+.bt-flip { --w: 30px; width: var(--w); height: calc(var(--w) * 1.42); position: relative; transform-style: preserve-3d;
   animation: bt-flip 0.5s cubic-bezier(0.3, 0.8, 0.3, 1) both; animation-delay: var(--d, 0s); }
-.bt-flip > * { position: absolute; inset: 0; backface-visibility: hidden; --w: 46px; }
+.bt-flip > * { position: absolute; inset: 0; backface-visibility: hidden; --w: 30px; }
 .bt-flip > .face { transform: rotateY(180deg); }
 @keyframes bt-flip { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
-.bt-stamp { font-family: var(--ff-anton), Anton, sans-serif; text-transform: uppercase; font-size: 30px; line-height: 1; padding: 4px 12px 5px;
+.bt-stamp { font-family: var(--ff-anton), Anton, sans-serif; text-transform: uppercase; font-size: 18px; line-height: 1; padding: 3px 8px 4px;
   transform: rotate(-6deg); animation: bt-stamp 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; animation-delay: var(--d, 0s); }
 .bt-stamp.truth { color: #2fe07a; border: 3px solid #2fe07a; }
 .bt-stamp.lie { color: #070707; background: var(--Y); border: 3px solid var(--FG); box-shadow: 4px 4px 0 var(--FG); }
 @keyframes bt-stamp { 0% { transform: rotate(-6deg) scale(2.6); opacity: 0; } 70% { transform: rotate(-6deg) scale(0.92); opacity: 1; } 100% { transform: rotate(-6deg) scale(1); } }
 .bt-arrow { align-self: center; color: #444; font-size: 22px; }
 
-/* Match backdrop: red from the left, blue from the right; the side to move pushes past the middle. */
-@property --bd-mid { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
-@property --bd-l { syntax: "<percentage>"; inherits: false; initial-value: 35%; }
-@property --bd-r { syntax: "<percentage>"; inherits: false; initial-value: 35%; }
-.bd { position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  --cl: #ff3a1a; --cr: #1f6bff;
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--cl) var(--bd-l), #070707) 0%,
-    color-mix(in srgb, var(--cl) calc(var(--bd-l) * 0.35), #070707) calc(var(--bd-mid) - 14%),
-    #070707 var(--bd-mid),
-    color-mix(in srgb, var(--cr) calc(var(--bd-r) * 0.35), #070707) calc(var(--bd-mid) + 14%),
-    color-mix(in srgb, var(--cr) var(--bd-r), #070707) 100%);
-  transition: --bd-mid 600ms cubic-bezier(0.3, 0.8, 0.3, 1), --bd-l 600ms ease, --bd-r 600ms ease; }
-.bd[data-turn="0"] { --bd-mid: 64%; --bd-l: 62%; --bd-r: 22%; }
-.bd[data-turn="1"] { --bd-mid: 36%; --bd-l: 22%; --bd-r: 62%; }
-.bd-win { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease;
-  background: repeating-linear-gradient(115deg,
-    color-mix(in srgb, var(--win) 78%, #070707) 0 60px,
-    color-mix(in srgb, var(--win) 62%, #070707) 60px 120px);
-  background-size: 400% 400%; animation: bd-drift 14s linear infinite; }
-.bd[data-win="0"] .bd-win { --win: var(--cl); opacity: 1; }
-.bd[data-win="1"] .bd-win { --win: var(--cr); opacity: 1; }
-@keyframes bd-drift { from { background-position: 0 0; } to { background-position: 520px 0; } }
+/* Match backdrop: one smooth red → black → blue gradient plus slow liquid colour layers.
+   Registered properties let stops and colours glide on turn changes and wins. */
+@property --bd-mid { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --bd-l { syntax: "<color>"; inherits: true; initial-value: #45140c; }
+@property --bd-r { syntax: "<color>"; inherits: true; initial-value: #0d2045; }
+@property --bd-c { syntax: "<color>"; inherits: true; initial-value: #070707; }
+@property --bd-b1 { syntax: "<color>"; inherits: true; initial-value: rgb(255 58 26 / 0.16); }
+@property --bd-b2 { syntax: "<color>"; inherits: true; initial-value: rgb(31 107 255 / 0.16); }
+@property --bd-b3 { syntax: "<color>"; inherits: true; initial-value: rgb(255 255 255 / 0); }
+.bd { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: linear-gradient(90deg, var(--bd-l) 0%, var(--bd-c) var(--bd-mid), var(--bd-r) 100%);
+  transition: --bd-mid 700ms cubic-bezier(0.3, 0.8, 0.3, 1), --bd-l 700ms ease, --bd-r 700ms ease, --bd-c 1.4s ease,
+    --bd-b1 900ms ease, --bd-b2 900ms ease, --bd-b3 900ms ease; }
+.bd[data-turn="0"] { --bd-mid: 62%; --bd-l: #6a1b0f; --bd-r: #0b1934; --bd-b1: rgb(255 58 26 / 0.3); --bd-b2: rgb(31 107 255 / 0.1); --bd-b3: rgb(255 58 26 / 0.16); }
+.bd[data-turn="1"] { --bd-mid: 38%; --bd-l: #34100a; --bd-r: #112f6a; --bd-b1: rgb(255 58 26 / 0.1); --bd-b2: rgb(31 107 255 / 0.3); --bd-b3: rgb(31 107 255 / 0.16); }
+.bd[data-win="0"] { --bd-mid: 100%; --bd-l: #771e10; --bd-c: #51160d; --bd-r: #51160d; --bd-b1: rgb(255 58 26 / 0.35); --bd-b2: rgb(255 90 40 / 0.22); --bd-b3: rgb(255 58 26 / 0.28); }
+.bd[data-win="1"] { --bd-mid: 0%; --bd-l: #0e2551; --bd-c: #0e2551; --bd-r: #123477; --bd-b1: rgb(70 130 255 / 0.22); --bd-b2: rgb(31 107 255 / 0.35); --bd-b3: rgb(31 107 255 / 0.28); }
+.bd-blob { position: absolute; width: 110vmax; height: 110vmax; border-radius: 50%; will-change: transform; }
+.bd-blob.b1 { left: -55vmax; top: -30vmax; background: radial-gradient(circle, var(--bd-b1) 0%, transparent 62%); animation: bd-flow1 11s ease-in-out infinite alternate; }
+.bd-blob.b2 { right: -55vmax; bottom: -35vmax; background: radial-gradient(circle, var(--bd-b2) 0%, transparent 62%); animation: bd-flow2 13s ease-in-out infinite alternate; }
+.bd-blob.b3 { left: calc(50% - 55vmax); top: calc(50% - 55vmax); background: radial-gradient(circle, var(--bd-b3) 0%, transparent 58%); animation: bd-flow3 9s ease-in-out infinite alternate; }
+@keyframes bd-flow1 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(18vw, 22vh) scale(1.15, 0.9); } 100% { transform: translate(6vw, 40vh) scale(0.9, 1.1); } }
+@keyframes bd-flow2 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-20vw, -18vh) scale(0.9, 1.15); } 100% { transform: translate(-8vw, -38vh) scale(1.1, 0.92); } }
+@keyframes bd-flow3 { 0% { transform: translate(-14vw, 6vh) scale(0.8); } 50% { transform: translate(10vw, -8vh) scale(1.05, 0.85); } 100% { transform: translate(14vw, 10vh) scale(0.9, 1.1); } }
+@media (prefers-reduced-motion: reduce) { .bd-blob { animation: none; } }
