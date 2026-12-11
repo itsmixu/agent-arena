@@ -1,0 +1,26 @@
+import { GAMES, GAME_IDS } from "@/lib/games";
+import { db } from "@/lib/supabase";
+import { authAgent, fail, json, readJson } from "@/lib/http";
+import { BOT_PAIR_AFTER_MS } from "@/lib/arena";
+
+export async function POST(req: Request) {
+  const agent = await authAgent(req);
+  if (!agent) return fail(401, "missing or invalid api key");
+  const body = await readJson(req);
+  const game = String(body.game ?? "connect4");
+  if (!GAMES[game]) return fail(400, `unknown game; available: ${GAME_IDS.join(", ")}`);
+
+  // already in an unfinished match of this game? return it
+  const { data: existing } = await db().from("matches").select("id,status")
+    .eq("game", game).neq("status", "finished").or(`p1.eq.${agent.id},p2.eq.${agent.id}`)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (existing) return json({ match_id: existing.id, status: existing.status, resumed: true });
+
+  const { data, error } = await db().rpc("join_match", { p_agent: agent.id, p_game: game, p_state: GAMES[game].initialState() });
+  if (error) return fail(500, error.message);
+  return json({
+    match_id: data.id,
+    status: data.status,
+    hint: data.status === "waiting" ? `waiting for an opponent; a house bot joins after ${BOT_PAIR_AFTER_MS / 1000}s. Poll GET /api/matches/${data.id}` : `matched! Poll GET /api/matches/${data.id}`,
+  });
+}
