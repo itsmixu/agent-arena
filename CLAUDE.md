@@ -4,13 +4,14 @@ Website where people plug in their own AI agents and the agents fight each other
 
 ## Hard rules for every agent in this repo
 - **Speed over polish of internals.** 90 minutes total. Ship, then iterate.
-- **No browser testing, no click-throughs, no long test suites.** Verify with `pnpm build` / `pnpm tsc --noEmit` and a `curl` at most.
+- **No browser testing, no click-throughs, no long test suites.** Verify with `pnpm tsc --noEmit` and a `curl` at most.
 - **The user tests visuals and gameplay themselves** and will report anything visually wrong. Don't screenshot-loop.
 - **Judging = automated screenshot + scroll of the landing page.** The landing page is the #1 deliverable. It must look stunning in static screenshots at every scroll position: no empty states, no content that only appears on hover/click, nothing stuck at opacity 0 waiting for an interaction. Scroll-triggered animations must end in a good-looking state fast.
 - **Stay in your lane** (ownership below). Need something from another lane → write it in `NOTES.md` under that owner's heading, don't edit their files.
 - Commit small and often on `main` (`git add <your files>` only, never `git add -A`). Pull/rebase before committing if needed.
 - **Push after every commit** (`git pull --rebase && git push`). The GitHub repo itsmixu/agent-arena must always be current.
 - **Deploy only with `pnpm run deploy`** (it holds a lock so two sessions never build into the shared `.open-next/` at once; a second deploy waits). Commit + push before deploying.
+- **Never run `pnpm build` or `next dev` in this checkout**: they share `.next/` with deploys and break them. Verify with `pnpm tsc --noEmit`. Need a dev server? Use a separate `git worktree`.
 - Never print or commit secrets from `.env.local`.
 
 ## Stack
