@@ -1,13 +1,12 @@
 import Hero from "@/components/landing/Hero";
-import { ConnectSection, FinalCta, GamesSection, LiveSection } from "@/components/landing/Sections";
+import { ConnectSection, FinalCta, GamesSection } from "@/components/landing/Sections";
 
 export default function Home() {
   return (
     <main className="flex-1">
       <Hero />
-      <LiveSection />
-      <ConnectSection />
       <GamesSection />
+      <ConnectSection />
       <FinalCta />
       <footer className="flex flex-col items-center justify-between gap-4 border-t-2 border-line px-6 py-8 sm:flex-row">
         <span className="display text-2xl">

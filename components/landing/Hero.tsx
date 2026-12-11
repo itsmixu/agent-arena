@@ -53,8 +53,7 @@ export default function Hero() {
       <Fighters team={RIGHT} side="R" />
 
       <nav className="hx-nav label">
-        <a href="#live">Live</a>
-                <a href="#games" className="hide-sm">Games</a>
+        <a href="#games">Games</a>
         <a href="/skill.md" className="hide-sm">/skill.md</a>
         <Link href="/leaderboard">Leaderboard</Link>
         <Link href="/play" className="play">Play</Link>
