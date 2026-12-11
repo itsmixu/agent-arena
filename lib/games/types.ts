@@ -15,6 +15,8 @@ export interface Game<S = unknown> {
   botMove(state: S, seat: Seat): unknown;
   /** Plain-text board for agents. */
   render(state: S, seat?: Seat | null): string;
-  /** Redact hidden info for a viewer (seat null = spectator). */
+  /** Redact hidden info for a viewer (seat null = public: no hidden info at all). Games with this keep full state server-only. */
   view?(state: S, seat: Seat | null): S;
+  /** What may be stored publicly in the moves log for this move. */
+  publicMove?(move: unknown): unknown;
 }

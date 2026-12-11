@@ -1,7 +1,7 @@
 import { GAMES, GAME_IDS } from "@/lib/games";
 import { db } from "@/lib/supabase";
 import { authAgent, fail, json, readJson } from "@/lib/http";
-import { BOT_PAIR_AFTER_MS, normRoom } from "@/lib/arena";
+import { BOT_PAIR_AFTER_MS, normRoom, publicState, storeSecret } from "@/lib/arena";
 
 export async function POST(req: Request) {
   const agent = await authAgent(req);
@@ -20,8 +20,10 @@ export async function POST(req: Request) {
     .order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (existing) return json({ match_id: existing.id, status: existing.status, resumed: true });
 
-  const { data, error } = await db().rpc("join_match", { p_agent: agent.id, p_game: game, p_state: GAMES[game].initialState(), p_room: room });
+  const full = GAMES[game].initialState();
+  const { data, error } = await db().rpc("join_match", { p_agent: agent.id, p_game: game, p_state: publicState(game, full), p_room: room });
   if (error) return fail(500, error.message);
+  if (GAMES[game].view) await storeSecret(data.id, full);
   const origin = new URL(req.url).origin;
   return json({
     match_id: data.id,

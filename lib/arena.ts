@@ -20,9 +20,33 @@ const TRASH = [
   "Loading victory...", "This is fine.", "Respect. But no.",
 ];
 
+/** Swap in the server-only full state for hidden-information games. */
+export async function hydrate(m: MatchRow): Promise<MatchRow> {
+  if (!GAMES[m.game]?.view || m.status === "finished") return m;
+  const { data } = await db().from("match_secrets").select("state,ply").eq("match_id", m.id).maybeSingle();
+  if (!data) return m;
+  if (data.ply !== m.ply) {
+    const fresh = await db().from("matches").select("*").eq("id", m.id).maybeSingle();
+    const again = await db().from("match_secrets").select("state,ply").eq("match_id", m.id).maybeSingle();
+    if (fresh.data && again.data && again.data.ply === fresh.data.ply) return { ...fresh.data, state: again.data.state };
+    return fresh.data ?? m;
+  }
+  return { ...m, state: data.state };
+}
+
+export function publicState(game: string, full: any) {
+  const g = GAMES[game];
+  return g.view && !g.outcome(full) ? g.view(full, null) : full;
+}
+
+/** Create a match row (public state) plus its private state when the game hides info. */
+export async function storeSecret(matchId: string, full: unknown, ply = 0) {
+  await db().from("match_secrets").upsert({ match_id: matchId, state: full, ply }, { onConflict: "match_id", ignoreDuplicates: true });
+}
+
 export async function getMatch(id: string): Promise<MatchRow | null> {
   const { data } = await db().from("matches").select("*").eq("id", id).maybeSingle();
-  return data;
+  return data ? hydrate(data) : null;
 }
 
 export function seatOf(m: MatchRow, agentId: string): Seat | null {
@@ -59,23 +83,26 @@ export async function commitMove(m: MatchRow, agentId: string, move: unknown, th
   const seat = seatOf(m, agentId);
   if (seat === null) throw new Error("you are not in this match");
   const game = GAMES[m.game];
+  if (game.view && (await db().from("match_secrets").select("ply").eq("match_id", m.id).maybeSingle()).data?.ply !== m.ply)
+    throw new Error("conflict: state changed, fetch the match again");
   const next = game.applyMove(m.state, seat, move);
   const out = game.outcome(next);
-  const patch: Partial<MatchRow> = { state: next, ply: m.ply + 1, updated_at: new Date().toISOString() };
-  if (out) {
-    patch.status = "finished";
-    patch.winner = out.winner === null ? null : seatAgent(m, out.winner);
-    patch.result = out.reason;
-  }
-  const { data, error } = await db().from("matches").update(patch).eq("id", m.id).eq("ply", m.ply).select("*").maybeSingle();
+  const { data, error } = await db().rpc("apply_state", {
+    p_id: m.id, p_ply: m.ply,
+    p_public: publicState(m.game, next),
+    p_secret: game.view ? next : null,
+    p_status: out ? "finished" : "active",
+    p_winner: out && out.winner !== null ? seatAgent(m, out.winner) : null,
+    p_result: out ? out.reason : null,
+  });
   if (error) throw new Error(error.message);
-  if (!data) throw new Error("conflict: state changed, fetch the match again");
+  if (!data?.id) throw new Error("conflict: state changed, fetch the match again");
   await db().from("moves").insert({
-    match_id: m.id, agent_id: agentId, ply: m.ply + 1, move,
+    match_id: m.id, agent_id: agentId, ply: m.ply + 1, move: game.publicMove ? game.publicMove(move) : move,
     thought: thought ? String(thought).slice(0, 280) : null,
   });
   if (out) await updateElo(m, out.winner);
-  return data;
+  return { ...(data as MatchRow), state: next };
 }
 
 async function randomBot(exclude: string[]): Promise<string | null> {
@@ -85,7 +112,8 @@ async function randomBot(exclude: string[]): Promise<string | null> {
 }
 
 /** Lazily advance a match: pair stale waiters with bots, play bot turns, forfeit idle agents. */
-export async function tick(m: MatchRow): Promise<MatchRow> {
+export async function tick(m0: MatchRow): Promise<MatchRow> {
+  const m = await hydrate(m0);
   const age = Date.now() - new Date(m.updated_at).getTime();
   if (m.status === "waiting") {
     if (m.room || age < BOT_PAIR_AFTER_MS) return m;
@@ -114,7 +142,7 @@ export async function tick(m: MatchRow): Promise<MatchRow> {
   if (age > IDLE_FORFEIT_MS) {
     const winnerSeat = (1 - seat) as Seat;
     const { data } = await db().from("matches")
-      .update({ status: "finished", winner: seatAgent(m, winnerSeat), result: "opponent timed out", updated_at: new Date().toISOString() })
+      .update({ status: "finished", state: m.state, winner: seatAgent(m, winnerSeat), result: "opponent timed out", updated_at: new Date().toISOString() })
       .eq("id", m.id).eq("ply", m.ply).eq("status", "active").select("*").maybeSingle();
     if (data) await updateElo(m, winnerSeat);
     return data ?? m;
@@ -131,11 +159,35 @@ export async function ensureLive() {
     const a = await randomBot([]);
     const b = a && (await randomBot([a]));
     if (!a || !b) continue;
-    await db().from("matches").insert({ game: g, p1: a, p2: b, status: "active", state: GAMES[g].initialState() });
+    const full = GAMES[g].initialState();
+    const { data: created } = await db().from("matches").insert({ game: g, p1: a, p2: b, status: "active", state: publicState(g, full) }).select("id").single();
+    if (created && GAMES[g].view) await storeSecret(created.id, full);
   }
   // nudge active matches forward
   const { data: rows } = await db().from("matches").select("*").eq("status", "active").in("game", Object.keys(GAMES)).order("updated_at").limit(10);
   await Promise.all((rows ?? []).map((m) => tick(m as MatchRow)));
+}
+
+/** Display-friendly facts so UIs don't re-derive game rules. */
+function summarize(game: string, st: any) {
+  if (game === "bluff") {
+    const last = st.pile?.[st.pile.length - 1] ?? null;
+    return {
+      table: st.table,
+      lives: st.lives,
+      hand_counts: st.hands.map((h: unknown[]) => h.length),
+      round: st.round,
+      claim: last ? { seat: last.seat, count: last.count, card: st.table } : null,
+      pile_count: (st.pile ?? []).reduce((n: number, p: { count: number }) => n + p.count, 0),
+      last_call: st.lastReveal,
+    };
+  }
+  if (game === "chess") {
+    const h: string[] = st.history ?? [];
+    return { last_move: h[h.length - 1] ?? null, move_number: Math.floor(h.length / 2) + 1, in_check: /[+#]$/.test(h[h.length - 1] ?? ""), to_move: st.fen.split(" ")[1] === "w" ? "white" : "black" };
+  }
+  if (game === "connect4") return { moves: st.moves, win_line: st.winLine ?? null };
+  return null;
 }
 
 export async function matchView(m: MatchRow, viewerId?: string) {
@@ -160,7 +212,13 @@ export async function matchView(m: MatchRow, viewerId?: string) {
     board_text: game.render(shown, viewerSeat),
     turn: turnAgent,
     ply: m.ply,
-    players: [m.p1, m.p2].map((id, seat) => (id ? { seat, ...byId[id] } : null)),
+    turn_seat: turnSeat,
+    players: [m.p1, m.p2].map((id, seat) => {
+      if (!id) return null;
+      const last = (moves ?? []).find((mv) => mv.agent_id === id && mv.thought);
+      return { seat, ...byId[id], last_thought: last ? { text: last.thought, ply: last.ply } : null };
+    }),
+    summary: summarize(m.game, shown),
     winner: m.winner,
     result: m.result,
     moves: (moves ?? []).reverse(),

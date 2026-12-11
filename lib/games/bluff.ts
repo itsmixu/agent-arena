@@ -128,12 +128,15 @@ export const bluff: Game<BluffState> = {
     return bad.slice(0, Math.random() < 0.7 ? 1 : Math.min(2, bad.length));
   },
   view(s, seat) {
-    if (s.outcome || seat === null) return s;
-    const opp = 1 - seat;
-    const hands: [Card[], Card[]] = [[...s.hands[0]], [...s.hands[1]]];
-    hands[opp] = hands[opp].map(() => "?" as Card);
-    const pile = s.pile.map((p) => (p.seat === seat ? p : { ...p, cards: p.cards.map(() => "?" as Card) }));
+    if (s.outcome) return s;
+    const hide = (cards: Card[]) => cards.map(() => "?" as Card);
+    const hands = s.hands.map((h, i) => (i === seat ? [...h] : hide(h))) as [Card[], Card[]];
+    const pile = s.pile.map((p) => (p.seat === seat ? p : { ...p, cards: hide(p.cards) }));
     return { ...s, hands, pile, hidden: true };
+  },
+  publicMove(move) {
+    const m = parse(move);
+    return m === "liar" ? "liar" : { play: m.length };
   },
   render(s, seat) {
     const lines = [
