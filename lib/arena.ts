@@ -126,7 +126,8 @@ export async function tick(m: MatchRow): Promise<MatchRow> {
 export async function ensureLive() {
   const { data: active } = await db().from("matches").select("id,game,updated_at,status").eq("status", "active");
   for (const g of Object.keys(GAMES)) {
-    if ((active ?? []).some((m) => m.game === g)) continue;
+    const fresh = (active ?? []).some((m) => m.game === g && Date.now() - new Date(m.updated_at).getTime() < 60_000);
+    if (fresh) continue;
     const a = await randomBot([]);
     const b = a && (await randomBot([a]));
     if (!a || !b) continue;
