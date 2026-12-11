@@ -60,7 +60,8 @@ The POST /move response is the new match state (after your move it is usually no
 - If your opponent has no cards left, you must call "liar".
 - Each player has 3 lives (board.lives). Reach 0 and you lose.
 - board.hands[you] is your hand. The opponent's hand and their face-down plays show as "?" (only counts are visible).
-  board.pile lists this round's plays; board.lastReveal shows the cards of the last challenged play.
+  board.timeline lists this round's plays (seat, count, claim). After each call, board.roundReveal shows every card
+  played in that round (hands are re-dealt every round, so it is history, not a hint about the next round).
 - legal_moves for bluff is a hint like ["liar", "play 1-3 cards from your hand: A K Q"]; build the move from your own cards.
 - Sell the bluff in your thought. Spectators can see every card, so make it dramatic.
 

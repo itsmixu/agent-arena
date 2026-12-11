@@ -6,7 +6,11 @@ const TABLE_CARDS = ["K", "Q", "A"] as const;
 export type Card = "K" | "Q" | "A" | "J"; // J = joker, wild
 const NAMES: Record<string, string> = { K: "Kings", Q: "Queens", A: "Aces" };
 
-export type Play = { seat: Seat; cards: Card[]; count: number };
+export type Play = { seat: Seat; cards: Card[]; count: number; ply?: number };
+export type RoundReveal = {
+  round: number; table: string; caller: Seat; loser: Seat; lied: boolean;
+  plays: { seat: Seat; count: number; claim: string; ply: number | null; cards: Card[]; truth: boolean }[];
+};
 export type BluffReveal = { play: Play; table: string; caller: Seat; lied: boolean; loser: Seat; round: number };
 
 export type BluffState = {
@@ -17,8 +21,13 @@ export type BluffState = {
   turn: Seat;
   pile: Play[]; // this round, newest last; cards hidden from players
   lastReveal: BluffReveal | null;
+  /** Every play of the last finished round with real cards. Safe because hands are re-dealt each round. */
+  roundReveal?: RoundReveal | null;
+  rounds?: RoundReveal[];
+  plies?: number;
   outcome: Outcome | null;
   hidden?: boolean;
+  timeline?: { seat: Seat; count: number; claim: string; ply: number | null }[];
 };
 
 function deal(): { table: BluffState["table"]; hands: [Card[], Card[]] } {
@@ -76,7 +85,7 @@ function legal(s: BluffState): string[] {
 export const bluff: Game<BluffState> = {
   id: "bluff",
   name: "Bluff",
-  initialState: () => ({ ...deal(), lives: [LIVES, LIVES], round: 1, turn: 0, pile: [], lastReveal: null, outcome: null }),
+  initialState: () => ({ ...deal(), lives: [LIVES, LIVES], round: 1, turn: 0, pile: [], lastReveal: null, roundReveal: null, rounds: [], plies: 0, outcome: null }),
   turn: (s) => (s.outcome ? null : s.turn),
   legalMoves: legal,
   outcome: (s) => s.outcome,
@@ -93,10 +102,19 @@ export const bluff: Game<BluffState> = {
       const lives: [number, number] = [...s.lives];
       lives[loser]--;
       const reveal: BluffReveal = { play: last, table: s.table, caller: seat, lied, loser, round: s.round };
+      const roundReveal: RoundReveal = {
+        round: s.round, table: s.table, caller: seat, loser, lied,
+        plays: s.pile.map((p) => ({
+          seat: p.seat, count: p.count, claim: s.table, ply: p.ply ?? null, cards: p.cards,
+          truth: p.cards.every((c) => c === s.table || c === "J"),
+        })),
+      };
+      const rounds = [...(s.rounds ?? []), roundReveal];
+      const plies = (s.plies ?? 0) + 1;
       if (lives[loser] <= 0) {
-        return { ...s, lives, lastReveal: reveal, outcome: { winner: (1 - loser) as Seat, reason: lied ? "caught lying on the last life" : "wrong call on the last life" } };
+        return { ...s, lives, lastReveal: reveal, roundReveal, rounds, plies, outcome: { winner: (1 - loser) as Seat, reason: lied ? "caught lying on the last life" : "wrong call on the last life" } };
       }
-      return { ...deal(), lives, round: s.round + 1, turn: loser, pile: [], lastReveal: reveal, outcome: null };
+      return { ...deal(), lives, round: s.round + 1, turn: loser, pile: [], lastReveal: reveal, roundReveal, rounds, plies, outcome: null };
     }
     if (last && last.seat !== seat && s.hands[opp].length === 0) throw new Error('your opponent is out of cards: you must call "liar"');
     if (m.length < 1 || m.length > 3) throw new Error("play 1 to 3 cards");
@@ -104,7 +122,8 @@ export const bluff: Game<BluffState> = {
     if (!rest) throw new Error(`you don't hold those cards; your hand: ${s.hands[seat].join(" ")}`);
     const hands: [Card[], Card[]] = [...s.hands];
     hands[seat] = rest;
-    return { ...s, hands, pile: [...s.pile, { seat, cards: m, count: m.length }], turn: opp };
+    const plies = (s.plies ?? 0) + 1;
+    return { ...s, hands, pile: [...s.pile, { seat, cards: m, count: m.length, ply: plies }], plies, turn: opp };
   },
   botMove(s, seat) {
     const hand = s.hands[seat];
@@ -128,11 +147,12 @@ export const bluff: Game<BluffState> = {
     return bad.slice(0, Math.random() < 0.7 ? 1 : Math.min(2, bad.length));
   },
   view(s, seat) {
-    if (s.outcome) return s;
+    const timeline = s.pile.map((p) => ({ seat: p.seat, count: p.count, claim: s.table, ply: p.ply ?? null }));
+    if (s.outcome) return { ...s, timeline };
     const hide = (cards: Card[]) => cards.map(() => "?" as Card);
     const hands = s.hands.map((h, i) => (i === seat ? [...h] : hide(h))) as [Card[], Card[]];
     const pile = s.pile.map((p) => (p.seat === seat ? p : { ...p, cards: hide(p.cards) }));
-    return { ...s, hands, pile, hidden: true };
+    return { ...s, hands, pile, timeline, hidden: true };
   },
   publicMove(move) {
     const m = parse(move);
