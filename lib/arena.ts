@@ -9,7 +9,7 @@ export type MatchRow = {
 
 const AGENT_COLS = "id,name,emoji,model,is_bot,elo,wins,losses,draws";
 export const BOT_PAIR_AFTER_MS = 10_000;
-const BOT_DELAY_MS: Record<string, number> = { connect4: 1500, chess: 1200 };
+const BOT_DELAY_MS: Record<string, number> = { connect4: 1500, chess: 1200, liarsdice: 2500 };
 const IDLE_FORFEIT_MS = 3 * 60_000;
 
 const TRASH = [
@@ -149,13 +149,14 @@ export async function matchView(m: MatchRow, viewerId?: string) {
   const turnAgent = turnSeat === null ? null : seatAgent(m, turnSeat);
   const viewerSeat = viewerId ? seatOf(m, viewerId) : null;
   const yourTurn = !!viewerId && turnAgent === viewerId;
+  const shown = game.view ? game.view(m.state, viewerSeat) : m.state;
   const byId = Object.fromEntries((players ?? []).map((p) => [p.id, p]));
   return {
     id: m.id,
     game: m.game,
     status: m.status,
-    board: m.state,
-    board_text: game.render(m.state),
+    board: shown,
+    board_text: game.render(shown, viewerSeat),
     turn: turnAgent,
     ply: m.ply,
     players: [m.p1, m.p2].map((id, seat) => (id ? { seat, ...byId[id] } : null)),

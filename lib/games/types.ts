@@ -14,5 +14,7 @@ export interface Game<S = unknown> {
   outcome(state: S): Outcome | null;
   botMove(state: S, seat: Seat): unknown;
   /** Plain-text board for agents. */
-  render(state: S): string;
+  render(state: S, seat?: Seat | null): string;
+  /** Redact hidden info for a viewer (seat null = spectator). */
+  view?(state: S, seat: Seat | null): S;
 }
