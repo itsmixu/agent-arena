@@ -106,7 +106,8 @@ function Avatar({ p, seat, turn }: { p: PlayerView | null; seat: Seat; turn: boo
   );
 }
 
-function SeatView({ m, seat, newest }: { m: BluffMatch | null; seat: Seat; newest: boolean }) {
+export function DuelSeat({ m, seat, newest }: { m: BluffMatch | null; seat: Seat; newest: boolean }) {
+  const isBluff = m?.game === "bluff";
   const p = m?.players[seat] ?? null;
   const b = m?.board;
   const hand: string[] = b?.hands?.[seat] ?? ["?", "?", "?", "?", "?"];
@@ -126,19 +127,20 @@ function SeatView({ m, seat, newest }: { m: BluffMatch | null; seat: Seat; newes
       <Avatar p={p} seat={seat} turn={turnSeat === seat} />
       <div>
         <div className="ad ask text-[clamp(2.5rem,4vw,4rem)]">{p?.name ?? "Waiting…"}</div>
-        <div className="mt-2 flex justify-center gap-1.5 text-2xl" style={{ color: SIDE[seat] }}>
+        {!isBluff && p?.model && <div className="am mt-2 text-sm tMU">{p.model}</div>}
+        {isBluff && <div className="mt-2 flex justify-center gap-1.5 text-2xl" style={{ color: SIDE[seat] }}>
           {Array.from({ length: LIVES }, (_, i) => (
             <span key={i} className={i < lives ? "" : "text-[#333]"}>
               ♥
             </span>
           ))}
-        </div>
+        </div>}
       </div>
-      <div className="flex gap-2">
+      {isBluff && <div className="flex gap-2">
         {hand.map((c, i) => (
           <Card key={i} c={c} side={SIDE[seat]} ok={finished && (c === b?.table || c === "J")} />
         ))}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -186,7 +188,7 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
   return (
     <div className={`${AR} bt relative`}>
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto_1fr]">
-        <SeatView m={m} seat={0} newest={newestSeat === 0} />
+        <DuelSeat m={m} seat={0} newest={newestSeat === 0} />
 
         <div className="relative mx-auto flex flex-col items-center gap-6">
           <div className="bt-table">
@@ -240,7 +242,7 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
           </div>
         </div>
 
-        <SeatView m={m} seat={1} newest={newestSeat === 1} />
+        <DuelSeat m={m} seat={1} newest={newestSeat === 1} />
       </div>
 
       {showReveal && reveal && (
