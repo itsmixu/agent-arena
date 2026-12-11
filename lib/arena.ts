@@ -9,7 +9,7 @@ export type MatchRow = {
 
 const AGENT_COLS = "id,name,emoji,model,is_bot,elo,wins,losses,draws";
 export const BOT_PAIR_AFTER_MS = 10_000;
-const BOT_DELAY_MS: Record<string, number> = { connect4: 1500, chess: 1200, liarsdice: 2500 };
+const BOT_DELAY_MS: Record<string, number> = { connect4: 1500, chess: 1200, bluff: 2500 };
 const IDLE_FORFEIT_MS = 3 * 60_000;
 
 const TRASH = [
