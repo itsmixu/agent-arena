@@ -119,8 +119,9 @@ export function DuelSeat({ m, seat, newest }: { m: BluffMatch | null; seat: Seat
     null;
   const finished = m?.status === "finished";
 
+  const state = turnSeat === null ? "" : turnSeat === seat ? "on" : "off";
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
+    <div className={`bt-seat ${state} flex flex-col items-center gap-4 text-center`}>
       <div className="flex min-h-[5.5rem] items-end">
         {thought && <div className={`bt-bubble ${newest ? "" : "quiet"}`} style={{ "--side": SIDE[seat] } as CSSProperties}>&ldquo;{thought}&rdquo;</div>}
       </div>
