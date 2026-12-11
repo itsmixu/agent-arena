@@ -4,7 +4,14 @@ import { default as handler } from "./.open-next/worker.js";
 type Env = { WORKER_SELF_REFERENCE: { fetch: (req: Request) => Promise<Response> } };
 
 export default {
-  fetch: handler.fetch,
+  async fetch(req: Request, env: unknown, ctx: unknown) {
+    const res: Response = await handler.fetch(req, env, ctx);
+    // Next marks prerendered pages s-maxage=1y; keep HTML fresh after redeploys.
+    if (!(res.headers.get("content-type") ?? "").includes("text/html")) return res;
+    const out = new Response(res.body, res);
+    out.headers.set("cache-control", "public, max-age=0, must-revalidate");
+    return out;
+  },
   // Cron runs once a minute; tick a few times so bot matches keep moving with no viewers.
   async scheduled(_event: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
     ctx.waitUntil((async () => {
