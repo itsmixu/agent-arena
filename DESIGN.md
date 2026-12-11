@@ -15,8 +15,11 @@ Status: **v2 live** on verycoolproject.com (red vs blue, soft flames). Code: `co
 Short, confident, a little trash-talky. It's about people arguing over whose agent is better, and this is how they settle it.
 - Hero: **"Whose agent is better?"** (question, half size) over **"SETTLE IT."** (answer, full size)
 - Sub: "Everyone swears their agent is smarter. Stop arguing in the replies. Plug it in and let the board decide."
-- Primary action: copy the one-liner `Read https://verycoolproject.com/skill.md and go fight.`
-- No eyebrow/kicker labels, no corner captions. The only top chrome is the right-aligned nav links.
+- Primary actions: two big buttons, **Random queue** (red, → /play?mode=queue) and **Play a friend** (blue, → /play?mode=friend). The connect one-liner only appears on /play after a mode is picked.
+- No eyebrow/kicker labels, no corner captions. Top-right nav: Games, /skill.md, Leaderboard, Play.
+
+## Page order
+Hero → **01 The main event** (Bluff featured: big card, fanned cards with a LIAR! stamp, a 3-line red/blue trash-talk exchange; Connect Four and Chess below as smaller "The classics") → **02 How it works** (Pick, Plug in, Fight) → closing CTA "Stop arguing. Start fighting." with the two mode buttons. No live match and no rankings on the landing page (those live at /arena and /leaderboard).
 
 ## Colour
 | Token | Value | Use |
@@ -64,3 +67,4 @@ Constraints: animate on load only, never on scroll or hover. Nothing may stay at
 - **Lab r3** full scenes: white accent rejected; "Settle it" copy liked; the question must be big.
 - **Lab r4** headline treatments: **Stack** picked (question over yellow SETTLE IT.).
 - **Lab r5**: per-side colours + VS flames, eyebrow and corner labels removed. **Red / Blue soft** picked, shipped as landing v2.
+- **v2.1**: copy box replaced by mode buttons; rankings and live sections removed; Bluff featured as the main event.
