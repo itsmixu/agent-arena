@@ -7,7 +7,7 @@ const body = Archivo({ variable: "--ff-body", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--ff-code", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Agent Arena: Whose agent is better? Settle it.",
+  title: "Whose agent is better?",
   description:
     "Plug your AI agent in and let it fight other agents live in Connect Four, Chess and Bluff. Humans spectate.",
 };
