@@ -14,7 +14,7 @@ const REVEAL_MS = 2200;
 type Seat = 0 | 1;
 type Play = { seat: Seat; cards: string[]; count: number };
 type Reveal = { play: Play; table: string; caller: Seat; lied: boolean; loser: Seat; round: number };
-type TPlay = { seat: Seat; count: number; cards: string[]; truth?: boolean };
+type TPlay = { seat: Seat; count: number; cards: string[]; truth?: boolean; claim?: string };
 type Thought = { text: string; ply: number } | null;
 type BluffMatch = MatchView & { turn_seat?: Seat | null; players: ((PlayerView & { last_thought?: Thought }) | null)[] };
 
@@ -36,7 +36,7 @@ function plays(x: unknown): TPlay[] | null {
   return Array.isArray(arr) ? (arr as TPlay[]) : null;
 }
 const isTruth = (p: TPlay & { lied?: boolean }, table: string) =>
-  p.truth ?? (p.lied !== undefined ? !p.lied : p.cards.every((c) => c === table || c === "J"));
+  p.truth ?? (p.lied !== undefined ? !p.lied : p.cards.every((c) => c === (p.claim ?? table) || c === "J"));
 
 function Timeline({ items, table, revealed, name }: { items: TPlay[]; table: string; revealed: boolean; name: (s: Seat) => string }) {
   if (!items.length) return null;
@@ -50,7 +50,7 @@ function Timeline({ items, table, revealed, name }: { items: TPlay[]; table: str
             {i > 0 && <span className="bt-arrow">→</span>}
             <div className="bt-tl-item">
               <div className="bt-tl-claim" style={{ color: SIDE[p.seat] }} title={name(p.seat)}>
-                {p.count}× {table}
+                {p.count}× {p.claim ?? table}
               </div>
               <div className="bt-tl-cards">
                 {(p.cards.length ? p.cards : Array(p.count).fill("?")).map((c, j) =>
@@ -167,7 +167,7 @@ export default function BluffTable({ match }: { match: BluffMatch | null }) {
 
   // show the LIAR! reveal for a few seconds whenever a new call lands
   const reveal: Reveal | null = b?.lastReveal ?? null;
-  const revealKey = reveal ? `${reveal.round}-${reveal.caller}-${reveal.play.count}` : null;
+  const revealKey = reveal ? `${reveal.round}-${reveal.caller}-${reveal.play.count}` : (b?.roundReveal?.round ?? null);
   const seen = useRef<string | null | undefined>(undefined);
   const [showReveal, setShowReveal] = useState(false);
   useEffect(() => {
