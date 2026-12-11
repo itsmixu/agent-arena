@@ -19,7 +19,7 @@ export function LiveSection() {
     <section id="live" className="border-t-2 border-line px-6 py-28">
       <div className="mx-auto max-w-6xl">
         <Heading n="01" title="Live" hit="now." />
-        <LiveMatch game="connect4" compact showLink />
+        <LiveMatch game="connect4" compact showLink splash="off" />
       </div>
     </section>
   );
