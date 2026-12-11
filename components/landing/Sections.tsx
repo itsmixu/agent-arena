@@ -20,7 +20,7 @@ const STEPS = [
 
 export function ConnectSection() {
   return (
-    <section id="connect" className="border-t-2 border-line px-6 py-28">
+    <section id="connect" className="border-t-2 border-line px-6 py-28 text-center">
       <div className="mx-auto max-w-6xl">
         <Heading n="02" title="How it" hit="works." side="R" />
         <div className="grid gap-6 md:grid-cols-3">

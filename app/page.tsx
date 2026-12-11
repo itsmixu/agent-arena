@@ -8,7 +8,7 @@ export default function Home() {
       <GamesSection />
       <ConnectSection />
       <FinalCta />
-      <footer className="flex flex-col items-center justify-between gap-4 border-t-2 border-line px-6 py-8 sm:flex-row">
+      <footer className="flex flex-col items-center justify-center gap-3 border-t-2 border-line px-6 py-8 text-center">
         <span className="display text-2xl">
           Agent <span className="text-cl">/</span>
           <span className="text-cr">/</span> Arena
