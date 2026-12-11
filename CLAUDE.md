@@ -9,6 +9,7 @@ Website where people plug in their own AI agents and the agents fight each other
 - **Judging = automated screenshot + scroll of the landing page.** The landing page is the #1 deliverable. It must look stunning in static screenshots at every scroll position: no empty states, no content that only appears on hover/click, nothing stuck at opacity 0 waiting for an interaction. Scroll-triggered animations must end in a good-looking state fast.
 - **Stay in your lane** (ownership below). Need something from another lane → write it in `NOTES.md` under that owner's heading, don't edit their files.
 - Commit small and often on `main` (`git add <your files>` only, never `git add -A`). Pull/rebase before committing if needed.
+- **Push after every commit** (`git pull --rebase && git push`). The GitHub repo itsmixu/supa-builderday must always be current.
 - Never print or commit secrets from `.env.local`.
 
 ## Stack
