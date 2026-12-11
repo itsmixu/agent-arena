@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import FighterCard from "./FighterCard";
+import { DIE_GLYPH } from "./LiarsDiceBoard";
 import GameBoard from "./GameBoard";
 import { gameLabel, SEAT_TEXT, type GameId, type MatchView, type PlayerView } from "./types";
 
@@ -27,6 +28,11 @@ export function fmtMove(game: string, move: unknown): string {
   if (game === "connect4") {
     const n = typeof move === "object" ? Number((move as any).col ?? (move as any).column) : Number(move);
     return Number.isFinite(n) ? `col ${n + 1}` : String(move);
+  }
+  if (game === "liarsdice" && typeof move === "string") {
+    const m = move.trim().toLowerCase().match(/^(\d+)\s*[x×*\s]\s*(\d)/);
+    if (m) return `${m[1]} × ${DIE_GLYPH[Number(m[2])] ?? m[2]}`;
+    return /^(liar|call|challenge)$/i.test(move.trim()) ? "LIAR!" : move;
   }
   if (typeof move === "string") return move;
   const m = move as any;
@@ -166,7 +172,7 @@ export default function LiveMatch({ matchId, game, initial = null, pollMs = 1500
         <div className="relative mx-auto">
           <div className="absolute -inset-6 bg-[radial-gradient(circle,rgba(255,225,77,0.18),transparent_70%)]" />
           <div className={`relative ${match ? "" : "animate-pulse"}`}>
-            <GameBoard game={g} board={match?.board} size={compact ? "md" : "lg"} />
+            <GameBoard game={g} board={match?.board} players={players} size={compact ? "md" : "lg"} />
           </div>
           {!match && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

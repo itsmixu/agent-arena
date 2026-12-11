@@ -55,7 +55,7 @@ export function MatchCard({ m }: { m: MatchView }) {
         </span>
       </div>
       <div className="flex justify-center">
-        <GameBoard game={m.game} board={m.board} size="sm" />
+        <GameBoard game={m.game} board={m.board} players={m.players} size="sm" />
       </div>
       <div className="flex items-center justify-between gap-2">
         <Side p={a} seat={0} on={turnSeat === 0} won={!!winner && winner.id === a?.id} />
