@@ -1,4 +1,6 @@
 /* Arena UI theme. Side colours read Jeff's --cL/--cR/--accent (DESIGN.md) with fallbacks. */
+/* In the components layer so Tailwind utilities (flex, hover:, border-dashed…) override these. */
+@layer components {
 .ar {
   --L: var(--cL, #ff3a1a);
   --R: var(--cR, #1f6bff);
@@ -59,6 +61,15 @@
   background: repeating-linear-gradient(-45deg, var(--Y) 0 6px, var(--BG) 6px 12px);
 }
 
+.a-drop { animation: ar-drop 0.5s cubic-bezier(0.33, 0, 0.67, 1) both; }
+.a-slam { animation: ar-slam 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.a-pulse { animation: ar-pulse 1s steps(2, jump-none) infinite; }
+.a-in-l { animation: ar-in-l 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.a-in-r { animation: ar-in-r 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.a-fadeup { animation: ar-fadeup 0.35s ease-out both; }
+
+}
+
 @keyframes ar-drop {
   from { transform: translateY(var(--drop-from, -400%)); }
   70% { transform: translateY(6%); }
@@ -108,13 +119,6 @@
   from { clip-path: polygon(50% 0, 50% 0, 50% 0, 50% 0); }
   to { clip-path: polygon(54% 0, 58% 0, 46% 100%, 42% 100%); }
 }
-
-.a-drop { animation: ar-drop 0.5s cubic-bezier(0.33, 0, 0.67, 1) both; }
-.a-slam { animation: ar-slam 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
-.a-pulse { animation: ar-pulse 1s steps(2, jump-none) infinite; }
-.a-in-l { animation: ar-in-l 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.a-in-r { animation: ar-in-r 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.a-fadeup { animation: ar-fadeup 0.35s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
   .ar *, .ar { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
