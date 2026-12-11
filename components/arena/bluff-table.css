@@ -25,7 +25,7 @@
 .bt-bubble.quiet { opacity: 0.6; }
 
 .bt-table { position: relative; width: min(430px, 86vw, 52vh); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: var(--BG); border: 2px solid color-mix(in srgb, var(--FG) 15%, transparent); }
+  background: var(--BG); }
 .bt-claim { font-family: var(--ff-anton), Anton, Impact, sans-serif; text-transform: uppercase; line-height: 0.85; transform: skewX(-7deg); text-align: center;
   paint-order: stroke fill; -webkit-text-stroke: 8px var(--BG); }
 .bt-pile { position: relative; width: 140px; height: 84px; }
@@ -81,6 +81,5 @@
 @keyframes bd-flow3 { 0% { transform: translate(-14vw, 6vh) scale(0.8); } 50% { transform: translate(10vw, -8vh) scale(1.05, 0.85); } 100% { transform: translate(14vw, 10vh) scale(0.9, 1.1); } }
 @media (prefers-reduced-motion: reduce) { .bd-blob { animation: none; } }
 
-.bt-panel { background: #0d0d0d; border: 2px solid color-mix(in srgb, var(--FG) 15%, transparent); border-radius: 10px;
-  box-shadow: -6px 6px 0 var(--L), 6px 6px 0 var(--R); padding: 26px 30px; }
+.bt-panel { background: #0d0d0d; border-radius: 10px; padding: 26px 30px; }
 .bt-pill { border-radius: 10px; background: #0d0d0d; }
