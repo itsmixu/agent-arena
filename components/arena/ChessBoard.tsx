@@ -1,3 +1,5 @@
+import { AR } from "./theme";
+
 export type ChessBoardProps = {
   fen: string;
   lastMove?: { from: string; to: string } | null;
@@ -35,16 +37,15 @@ function parse(fen: string): (string | null)[][] {
 
 export default function ChessBoard({ fen, lastMove, size = "lg", flipped = false, showCoords, className = "" }: ChessBoardProps) {
   const grid = parse(fen);
-  const coords = showCoords ?? (size === "md" || size === "lg");
+  const tiny = size === "xs" || size === "sm";
+  const coords = showCoords ?? !tiny;
   const ranks = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
   const files = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
-  const pad = size === "xs" ? "p-1 border-2 rounded-md" : size === "sm" ? "p-1.5 border-2 rounded-lg" : "p-2 sm:p-3 border-4 rounded-2xl";
+  const pad = size === "xs" ? "p-1" : size === "sm" ? "p-1.5" : "p-2 sm:p-3";
 
   return (
-    <div
-      className={`relative inline-block border-[#2b2540] bg-[#14112a] shadow-[0_30px_80px_rgba(0,0,0,0.6),inset_0_0_40px_rgba(255,46,136,0.08)] ${pad} ${className}`}
-    >
-      <div className="grid grid-cols-8 overflow-hidden rounded-sm">
+    <div className={`${AR} relative inline-block abox ${tiny ? "" : "shLR"} ${pad} ${className}`}>
+      <div className="grid grid-cols-8">
         {ranks.map((r) =>
           files.map((f) => {
             const sq = `${"abcdefgh"[f]}${8 - r}`;
@@ -55,27 +56,20 @@ export default function ChessBoard({ fen, lastMove, size = "lg", flipped = false
             return (
               <div
                 key={sq}
-                className={`relative flex aspect-square items-center justify-center leading-none ${SQ[size]} ${
-                  light ? "bg-[#2b2540]" : "bg-[#17142a]"
-                }`}
+                className={`relative flex aspect-square items-center justify-center leading-none ${SQ[size]} ${light ? "bg-[#2a2a2a]" : "bg-[#141414]"}`}
               >
-                {hl && <div className="absolute inset-0 bg-volt/30 shadow-[inset_0_0_0_2px_rgba(255,225,77,0.85)]" />}
+                {hl && <div className={`absolute inset-0 border-[3px] bdY ${lastMove?.to === sq ? "bg-[color-mix(in_srgb,var(--Y)_22%,transparent)]" : ""}`} />}
                 {p && (
                   <span
-                    className={`relative select-none ${
-                      white
-                        ? "text-[#ffe3ef] [text-shadow:0_0_10px_rgba(255,46,136,0.9),0_2px_0_#a3104f]"
-                        : "text-p2 [text-shadow:0_0_10px_rgba(25,230,255,0.85),0_2px_0_#0a4f5c]"
-                    }`}
+                    className={`relative select-none ${white ? "tL" : "tR"}`}
+                    style={{ textShadow: tiny ? "1px 1px 0 #000" : "2px 2px 0 #000, -1px -1px 0 #000" }}
                   >
                     {GLYPH[p.toLowerCase()]}
                   </span>
                 )}
-                {coords && f === files[0] && (
-                  <span className="absolute left-0.5 top-0.5 font-code text-[9px] leading-none text-dim/70">{8 - r}</span>
-                )}
+                {coords && f === files[0] && <span className="am absolute left-0.5 top-0.5 text-[9px] leading-none tMU">{8 - r}</span>}
                 {coords && r === ranks[7] && (
-                  <span className="absolute bottom-0.5 right-0.5 font-code text-[9px] leading-none text-dim/70">{"abcdefgh"[f]}</span>
+                  <span className="am absolute bottom-0.5 right-0.5 text-[9px] leading-none tMU">{"abcdefgh"[f]}</span>
                 )}
               </div>
             );

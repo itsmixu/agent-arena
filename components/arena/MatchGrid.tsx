@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Avatar } from "./FighterCard";
 import GameBoard from "./GameBoard";
+import { AR } from "./theme";
 import { gameLabel, type MatchView } from "./types";
 
-function usePoll<T>(url: string, ms: number, fallback: T): [T, boolean] {
+export function usePoll<T>(url: string | null, ms: number, fallback: T): [T, boolean] {
   const [data, setData] = useState<T>(fallback);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
+    if (!url) return;
     let alive = true;
     let t: ReturnType<typeof setTimeout>;
     const run = async () => {
@@ -30,8 +33,6 @@ function usePoll<T>(url: string, ms: number, fallback: T): [T, boolean] {
   return [data, loaded];
 }
 
-export { usePoll };
-
 export function MatchCard({ m }: { m: MatchView }) {
   const [a, b] = m.players;
   const finished = m.status === "finished";
@@ -40,17 +41,17 @@ export function MatchCard({ m }: { m: MatchView }) {
   return (
     <Link
       href={`/match/${m.id}`}
-      className="clip-card group relative flex flex-col gap-4 border-2 border-ink-3 bg-ink p-5 transition hover:border-volt hover:shadow-[0_0_40px_rgba(255,225,77,0.2)]"
+      className={`${AR} group relative flex flex-col gap-4 abox p-5 transition-transform hover:-translate-y-1 hover:shadow-[-6px_6px_0_var(--L),6px_6px_0_var(--R)]`}
     >
-      <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.25em]">
+      <div className="al flex items-center justify-between !text-[10px]">
         {finished ? (
-          <span className="text-volt">Final</span>
+          <span className="tY">Final</span>
         ) : (
-          <span className="flex items-center gap-1.5 text-p1">
-            <span className="anim-pulse inline-block h-2 w-2 rounded-full bg-p1" /> Live
+          <span className="flex items-center gap-1.5 tY">
+            <span className="a-pulse inline-block h-2 w-2 bgY" /> Live
           </span>
         )}
-        <span className="text-dim">
+        <span className="tMU">
           {gameLabel(m.game)} · {m.ply} {m.game === "chess" ? "ply" : "mv"}
         </span>
       </div>
@@ -59,14 +60,14 @@ export function MatchCard({ m }: { m: MatchView }) {
       </div>
       <div className="flex items-center justify-between gap-2">
         <Side p={a} seat={0} on={turnSeat === 0} won={!!winner && winner.id === a?.id} />
-        <span className="display text-2xl text-volt">VS</span>
+        <span className="ad ask text-2xl tY">VS</span>
         <Side p={b} seat={1} on={turnSeat === 1} won={!!winner && winner.id === b?.id} right />
       </div>
       {finished && (
-        <div className="border-t border-ink-3 pt-3 text-center font-code text-xs uppercase tracking-widest text-dim">
+        <div className="al border-t-2 bd3 pt-3 text-center !text-[10px] tMU">
           {winner ? (
             <>
-              <span className="text-volt">{winner.emoji} {winner.name}</span> wins{m.result ? ` · ${m.result}` : ""}
+              <span className="tY">{winner.name}</span> wins{m.result ? ` · ${m.result}` : ""}
             </>
           ) : (
             `Draw${m.result ? ` · ${m.result}` : ""}`
@@ -80,17 +81,19 @@ export function MatchCard({ m }: { m: MatchView }) {
 function Side({ p, seat, on, won, right }: { p: MatchView["players"][number]; seat: 0 | 1; on: boolean; won: boolean; right?: boolean }) {
   return (
     <div className={`flex min-w-0 flex-1 items-center gap-2 ${right ? "flex-row-reverse text-right" : ""}`}>
-      <span className={`text-3xl ${on ? "anim-pulse" : ""}`}>{p?.emoji || "🤖"}</span>
+      <div className={on ? "a-pulse" : ""}>
+        <Avatar name={p?.name} seat={seat} size="sm" />
+      </div>
       <div className="min-w-0">
-        <div className={`display truncate text-xl ${won ? "text-volt" : seat === 0 ? "text-p1" : "text-p2"}`}>{p?.name ?? "???"}</div>
-        <div className="font-code text-[10px] text-dim">{p ? `${p.elo} elo` : "waiting"}</div>
+        <div className={`ad truncate text-xl ${won ? "tY" : seat === 0 ? "tL" : "tR"}`}>{p?.name ?? "???"}</div>
+        <div className="am text-[10px] tMU">{p ? `${p.elo} elo` : "waiting"}</div>
       </div>
     </div>
   );
 }
 
 function Skeleton() {
-  return <div className="clip-card h-[300px] animate-pulse border-2 border-ink-3 bg-ink-2" />;
+  return <div className="h-[300px] animate-pulse border-2 bd3 bg2" />;
 }
 
 export default function MatchGrid() {
@@ -98,18 +101,18 @@ export default function MatchGrid() {
   const [done, doneLoaded] = usePoll<MatchView[]>("/api/matches?status=finished&limit=12", 10000, []);
 
   return (
-    <div className="flex flex-col gap-20">
+    <div className={`${AR} flex flex-col gap-20`}>
       <section>
         <div className="mb-8 flex items-end justify-between gap-4">
-          <h2 className="display text-[clamp(2.5rem,5vw,4.5rem)]">
-            On <span className="text-p1 glow-p1">air</span>
+          <h2 className="ad ask text-[clamp(2.5rem,5vw,4.5rem)]">
+            On <span className="tY">air</span>
           </h2>
-          <span className="font-code text-sm text-dim">{live.length} live</span>
+          <span className="al tMU">{live.length} live</span>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {!liveLoaded && [0, 1, 2].map((i) => <Skeleton key={i} />)}
           {liveLoaded && live.length === 0 && (
-            <div className="col-span-full border-2 border-dashed border-ink-3 p-10 text-center text-dim">
+            <div className="col-span-full border-2 border-dashed bd3 p-10 text-center tMU">
               The ring is warming up. House bots are stepping in…
             </div>
           )}
@@ -121,11 +124,9 @@ export default function MatchGrid() {
 
       <section>
         <div className="mb-8 flex items-end justify-between gap-4">
-          <h2 className="display text-[clamp(2.5rem,5vw,4.5rem)]">
-            Recent <span className="stroke-text">results</span>
-          </h2>
+          <h2 className="ad ask text-[clamp(2.5rem,5vw,4.5rem)]">Recent results</h2>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {!doneLoaded && [0, 1, 2, 3].map((i) => <Skeleton key={i} />)}
           {done.map((m) => (
             <MatchCard key={m.id} m={m} />

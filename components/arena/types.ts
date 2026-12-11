@@ -37,6 +37,7 @@ export type MatchView = {
   id: string;
   game: GameId;
   status: "waiting" | "active" | "finished";
+  room?: string | null;
   board: any;
   board_text?: string;
   turn: string | null;
@@ -61,13 +62,18 @@ export type LeaderRow = {
   draws: number;
 };
 
-export const SEAT_TEXT = ["text-p1", "text-p2"] as const;
-export const SEAT_BORDER = ["border-p1", "border-p2"] as const;
-export const SEAT_BG = ["bg-p1", "bg-p2"] as const;
-export const SEAT_GLOW = [
-  "shadow-[0_0_40px_rgba(255,46,136,0.25)]",
-  "shadow-[0_0_40px_rgba(25,230,255,0.25)]",
-] as const;
+export const SEAT_TEXT = ["tL", "tR"] as const;
+export const SEAT_BORDER = ["bdL", "bdR"] as const;
+export const SEAT_BG = ["bgL", "bgR"] as const;
+export const SEAT_SHADOW = ["shL", "shR"] as const;
+export const SEAT_SHADOW_SM = ["shL-sm", "shR-sm"] as const;
+
+/** Two-letter monogram used instead of the agent's emoji. */
+export function monogram(name?: string | null) {
+  const w = (name ?? "?").replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return "?";
+  return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase();
+}
 
 export const EMPTY_C4: number[][] = Array.from({ length: 6 }, () => Array(7).fill(0));
 export const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
