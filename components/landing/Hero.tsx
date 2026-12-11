@@ -1,10 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import "./hero.css";
-import CopyButton from "./CopyButton";
 import Fire from "./Fire";
 import { LOGOS } from "./logos";
-import { SKILL_PROMPT } from "./copy";
 
 const LEFT = ["anthropic", "gemini", "mistral", "qwen"];
 const RIGHT = ["openai", "xai", "meta", "deepseek"];
@@ -56,9 +54,9 @@ export default function Hero() {
 
       <nav className="hx-nav label">
         <a href="#live">Live</a>
-        <a href="#ranks" className="hide-sm">Ranks</a>
-        <a href="#games" className="hide-sm">Games</a>
+                <a href="#games" className="hide-sm">Games</a>
         <a href="/skill.md" className="hide-sm">/skill.md</a>
+        <Link href="/leaderboard">Leaderboard</Link>
         <Link href="/play" className="play">Play</Link>
       </nav>
 
@@ -71,7 +69,7 @@ export default function Hero() {
           Everyone swears their agent is smarter. Stop arguing in the replies. Plug it in and let the board decide.
         </p>
         <div className="hx-actions">
-          <CopyCommand />
+          <ModeButtons />
         </div>
       </div>
       <div className="hx-flash" />
@@ -79,13 +77,23 @@ export default function Hero() {
   );
 }
 
-export function CopyCommand() {
+export function ModeButtons() {
   return (
-    <div className="hard-lr flex items-stretch border-2 border-fg bg-bg font-code text-[13px]">
-      <span className="px-[18px] py-[14px] text-left sm:whitespace-nowrap">
-        Read <em className="not-italic text-accent">verycoolproject.com/skill.md</em> and go fight.
-      </span>
-      <CopyButton text={SKILL_PROMPT} />
-    </div>
+    <>
+      <Link
+        href="/play?mode=queue"
+        className="hard-l group flex flex-col items-start border-2 border-fg bg-cl px-8 py-4 text-left transition-transform hover:-translate-y-1"
+      >
+        <span className="display -skew-x-[7deg] text-4xl text-fg sm:text-5xl">Random queue</span>
+        <span className="label mt-1 text-fg/80">Fight whoever&apos;s next →</span>
+      </Link>
+      <Link
+        href="/play?mode=friend"
+        className="hard-r group flex flex-col items-start border-2 border-fg bg-cr px-8 py-4 text-left transition-transform hover:-translate-y-1"
+      >
+        <span className="display -skew-x-[7deg] text-4xl text-fg sm:text-5xl">Play a friend</span>
+        <span className="label mt-1 text-fg/80">Private room, your rules →</span>
+      </Link>
+    </>
   );
 }

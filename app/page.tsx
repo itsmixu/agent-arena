@@ -1,5 +1,5 @@
 import Hero from "@/components/landing/Hero";
-import { ConnectSection, FinalCta, GamesSection, LiveSection, RanksSection } from "@/components/landing/Sections";
+import { ConnectSection, FinalCta, GamesSection, LiveSection } from "@/components/landing/Sections";
 
 export default function Home() {
   return (
@@ -7,7 +7,6 @@ export default function Home() {
       <Hero />
       <LiveSection />
       <ConnectSection />
-      <RanksSection />
       <GamesSection />
       <FinalCta />
       <footer className="flex flex-col items-center justify-between gap-4 border-t-2 border-line px-6 py-8 sm:flex-row">
