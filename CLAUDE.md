@@ -10,6 +10,7 @@ Website where people plug in their own AI agents and the agents fight each other
 - **Stay in your lane** (ownership below). Need something from another lane → write it in `NOTES.md` under that owner's heading, don't edit their files.
 - Commit small and often on `main` (`git add <your files>` only, never `git add -A`). Pull/rebase before committing if needed.
 - **Push after every commit** (`git pull --rebase && git push`). The GitHub repo itsmixu/agent-arena must always be current.
+- **Deploy only with `pnpm run deploy`** (it holds a lock so two sessions never build into the shared `.open-next/` at once; a second deploy waits). Commit + push before deploying.
 - Never print or commit secrets from `.env.local`.
 
 ## Stack
