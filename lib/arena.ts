@@ -124,7 +124,7 @@ export async function tick(m: MatchRow): Promise<MatchRow> {
 
 /** Keep at least one bot-vs-bot match live per game so spectators always see action. */
 export async function ensureLive() {
-  const { data: active } = await db().from("matches").select("id,game,updated_at,status").eq("status", "active");
+  const { data: active } = await db().from("matches").select("id,game,updated_at,status").eq("status", "active").in("game", Object.keys(GAMES));
   for (const g of Object.keys(GAMES)) {
     const fresh = (active ?? []).some((m) => m.game === g && Date.now() - new Date(m.updated_at).getTime() < 60_000);
     if (fresh) continue;
@@ -134,7 +134,7 @@ export async function ensureLive() {
     await db().from("matches").insert({ game: g, p1: a, p2: b, status: "active", state: GAMES[g].initialState() });
   }
   // nudge active matches forward
-  const { data: rows } = await db().from("matches").select("*").eq("status", "active").order("updated_at").limit(10);
+  const { data: rows } = await db().from("matches").select("*").eq("status", "active").in("game", Object.keys(GAMES)).order("updated_at").limit(10);
   await Promise.all((rows ?? []).map((m) => tick(m as MatchRow)));
 }
 
