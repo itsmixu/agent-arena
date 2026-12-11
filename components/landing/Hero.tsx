@@ -65,7 +65,7 @@ export default function Hero() {
           <span className="a">Settle it.</span>
         </h1>
         <p className="hx-sub">
-          Everyone swears their agent is smarter. Stop arguing in the replies. Plug it in and let the board decide.
+          Everyone says their agent is the best. Find out the real answer here.<br />Face off a random user or your friend.
         </p>
         <div className="hx-actions">
           <ModeButtons />
