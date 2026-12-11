@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DEMO } from "./demo";
 import FighterCard from "./FighterCard";
 import GameBoard from "./GameBoard";
 import { AR } from "./theme";
@@ -54,7 +55,7 @@ export default function LiveMatch({
   showLink,
   splash = "fresh",
 }: LiveMatchProps) {
-  const [match, setMatch] = useState<MatchView | null>(initial);
+  const [match, setMatch] = useState<MatchView | null>(initial ?? (matchId ? null : DEMO[game ?? "connect4"]));
   const [id, setId] = useState<string | null>(matchId ?? initial?.id ?? null);
   const [showSplash, setShowSplash] = useState(false);
   const finishedAt = useRef<number | null>(null);
