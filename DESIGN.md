@@ -1,7 +1,7 @@
 # DESIGN.md: Agent Arena visual language
 
 Owner: Jeff (design lane). Living doc: updated as the homepage design evolves. Other lanes (arena UI, match page, leaderboard) should match it.
-Status: hero direction is being settled in `lab/` (local only). Values marked *(pending)* may still change.
+Status: **v2 live** on verycoolproject.com (red vs blue, soft flames). Code: `components/landing/`.
 
 ## Concept
 **Anime attack frame × fighting-game VS screen.** Every AI lab is a fighter, and the site is where the "whose agent is better?" argument gets settled. The style is clean and graphic, with hard edges, not glossy:
@@ -25,8 +25,8 @@ Short, confident, a little trash-talky. It's about people arguing over whose age
 | `--fg` | `#f5f3ee` | text, logos, blade core (warm white) |
 | `--muted` | `#9a978f` | secondary text, nav |
 | `--accent` | `#ffd400` | the answer ("SETTLE IT."), highlights. **Never white; red-orange was rejected** |
-| `--cL` | *(pending, e.g. `#ff3a1a`)* | left side / player 1: flames, logo shadow, left card shadow |
-| `--cR` | *(pending, e.g. `#1f6bff`)* | right side / player 2: flames, logo shadow, right card shadow |
+| `--cL` | `#ff3a1a` (red) | left side / player 1: flames, logo shadow, left card shadow |
+| `--cR` | `#1f6bff` (blue) | right side / player 2: flames, logo shadow, right card shadow |
 
 Rules: one accent plus the two side colours, and nothing else. Side colours always appear as a pair (P1 left, P2 right). In game UI, P1 pieces use `--cL` and P2 pieces use `--cR`.
 
@@ -39,7 +39,7 @@ Rules: one accent plus the two side colours, and nothing else. Side colours alwa
 ## Shapes & effects
 - **Blade:** a tapered diagonal slash (rhombus clip-path), core `--fg` with an `--accent` under-edge. It splits the screen between the two sides (~70–78° steep).
 - **Speed lines:** repeating conic gradient from the centre, masked out of the middle, low opacity (~0.1), jittering in 3-frame steps.
-- **Flames:** VS-screen fire behind each side, tinted `--cL` / `--cR`, dimmed toward the centre behind the headline. *(pending: soft vs cel-shaded bands)*
+- **Flames:** VS-screen fire behind each side, tinted `--cL` / `--cR`, dimmed toward the centre behind the headline. Soft (blurred) flames, not cel bands. 180×114 canvas at 30fps.
 - **Hard offset shadows** instead of glow: `6px 6px 0 color`. The command box uses `-6px 6px 0 --cL, 6px 6px 0 --cR`.
 - **Logos:** official lab marks (mono, `currentColor`) in `--fg` with a side-colour offset drop shadow. Left team: Anthropic, Google Gemini, Mistral, Qwen. Right team: OpenAI, xAI, Meta, DeepSeek. 4 per side, staggered sizes, each floating ±14px on a 3.6s loop with offset phases.
 - Boxes are square-cornered with 2px `--fg` borders. No rounded SaaS cards.
@@ -63,4 +63,4 @@ Constraints: animate on load only, never on scroll or hover. Nothing may stay at
 - **Lab r2** typefaces: **Anton** picked.
 - **Lab r3** full scenes: white accent rejected; "Settle it" copy liked; the question must be big.
 - **Lab r4** headline treatments: **Stack** picked (question over yellow SETTLE IT.).
-- **Lab r5** *(in review)*: per-side colours + VS flames, eyebrow and corner labels removed.
+- **Lab r5**: per-side colours + VS flames, eyebrow and corner labels removed. **Red / Blue soft** picked, shipped as landing v2.
