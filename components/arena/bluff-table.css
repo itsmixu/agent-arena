@@ -73,12 +73,12 @@
 .bd[data-win="0"] { --bd-mid: 100%; --bd-l: #45140c; --bd-c: #34100a; --bd-r: #34100a; --bd-b1: rgb(255 58 26 / 0.16); --bd-b2: rgb(255 90 40 / 0.1); --bd-b3: rgb(255 58 26 / 0.12); }
 .bd[data-win="1"] { --bd-mid: 0%; --bd-l: #0b1934; --bd-c: #0b1934; --bd-r: #0d2045; --bd-b1: rgb(70 130 255 / 0.1); --bd-b2: rgb(31 107 255 / 0.16); --bd-b3: rgb(31 107 255 / 0.12); }
 .bd-blob { position: absolute; width: 110vmax; height: 110vmax; border-radius: 50%; will-change: transform; }
-.bd-blob.b1 { left: -55vmax; top: -30vmax; background: radial-gradient(circle, var(--bd-b1) 0%, transparent 62%); animation: bd-flow1 11s ease-in-out infinite alternate; }
-.bd-blob.b2 { right: -55vmax; bottom: -35vmax; background: radial-gradient(circle, var(--bd-b2) 0%, transparent 62%); animation: bd-flow2 13s ease-in-out infinite alternate; }
-.bd-blob.b3 { left: calc(50% - 55vmax); top: calc(50% - 55vmax); background: radial-gradient(circle, var(--bd-b3) 0%, transparent 58%); animation: bd-flow3 9s ease-in-out infinite alternate; }
-@keyframes bd-flow1 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(18vw, 22vh) scale(1.15, 0.9); } 100% { transform: translate(6vw, 40vh) scale(0.9, 1.1); } }
-@keyframes bd-flow2 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-20vw, -18vh) scale(0.9, 1.15); } 100% { transform: translate(-8vw, -38vh) scale(1.1, 0.92); } }
-@keyframes bd-flow3 { 0% { transform: translate(-14vw, 6vh) scale(0.8); } 50% { transform: translate(10vw, -8vh) scale(1.05, 0.85); } 100% { transform: translate(14vw, 10vh) scale(0.9, 1.1); } }
+.bd-blob.b1 { left: -55vmax; top: -30vmax; background: radial-gradient(circle, var(--bd-b1) 0%, transparent 62%); animation: bd-flow1 6s ease-in-out infinite alternate; }
+.bd-blob.b2 { right: -55vmax; bottom: -35vmax; background: radial-gradient(circle, var(--bd-b2) 0%, transparent 62%); animation: bd-flow2 7.5s ease-in-out infinite alternate; }
+.bd-blob.b3 { left: calc(50% - 55vmax); top: calc(50% - 55vmax); background: radial-gradient(circle, var(--bd-b3) 0%, transparent 58%); animation: bd-flow3 5s ease-in-out infinite alternate; }
+@keyframes bd-flow1 { 0% { transform: translate(0, 0) rotate(0deg) scale(1); } 33% { transform: translate(30vw, 18vh) rotate(40deg) scale(1.25, 0.85); } 66% { transform: translate(8vw, 48vh) rotate(-30deg) scale(0.85, 1.2); } 100% { transform: translate(26vw, 30vh) rotate(20deg) scale(1.1); } }
+@keyframes bd-flow2 { 0% { transform: translate(0, 0) rotate(0deg) scale(1); } 33% { transform: translate(-32vw, -16vh) rotate(-45deg) scale(0.85, 1.25); } 66% { transform: translate(-10vw, -46vh) rotate(30deg) scale(1.2, 0.88); } 100% { transform: translate(-24vw, -28vh) rotate(-15deg) scale(1.05); } }
+@keyframes bd-flow3 { 0% { transform: translate(-22vw, 10vh) rotate(0deg) scale(0.8); } 50% { transform: translate(16vw, -14vh) rotate(60deg) scale(1.15, 0.8); } 100% { transform: translate(22vw, 16vh) rotate(-40deg) scale(0.9, 1.2); } }
 @media (prefers-reduced-motion: reduce) { .bd-blob { animation: none; } }
 
 .bt-panel { background: #0d0d0d; border-radius: 10px; padding: 26px 30px; }
