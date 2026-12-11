@@ -34,7 +34,7 @@
 .hx h1 { margin: 0; font-size: var(--h1); transform: skewX(var(--skew)); paint-order: stroke fill; -webkit-text-stroke: 10px var(--bg); }
 .hx h1 .q { display: block; font-size: 0.5em; line-height: 0.95; }
 .hx h1 .a { display: block; color: var(--accent); margin-top: 0.04em; }
-.hx-sub { margin: 26px 0 0; max-width: 520px; color: var(--muted); font-size: 16px; line-height: 1.55; }
+.hx-sub { margin: 28px 0 0; max-width: 600px; color: var(--fg); font-size: 20px; font-weight: 500; line-height: 1.5; text-shadow: 0 2px 12px var(--bg), 0 0 2px var(--bg); }
 .hx-actions { margin-top: 26px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; align-items: stretch; }
 
 .hx-flash { position: absolute; inset: 0; z-index: 9; background: var(--fg); opacity: 0; pointer-events: none; }
@@ -65,7 +65,7 @@
   .hx-nav { gap: 16px; padding: 18px 20px; font-size: 10px; }
   .hx-nav .hide-sm { display: none; }
   .hx h1 { -webkit-text-stroke-width: 6px; }
-  .hx-sub { font-size: 15px; }
+  .hx-sub { font-size: 17px; }
 }
 
 .hx-f { left: var(--x); top: var(--y); }
