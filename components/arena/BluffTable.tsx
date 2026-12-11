@@ -1,0 +1,203 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { LOGOS } from "@/components/landing/logos";
+import "./bluff-table.css";
+import { AR } from "./theme";
+import type { MatchView, PlayerView } from "./types";
+
+const LIVES = 3; // must match lib/games/bluff.ts
+const NAMES: Record<string, string> = { K: "Kings", Q: "Queens", A: "Aces", J: "Jokers" };
+const SIDE = ["var(--L)", "var(--R)"];
+const REVEAL_MS = 5000;
+
+type Seat = 0 | 1;
+type Play = { seat: Seat; cards: string[]; count: number };
+type Reveal = { play: Play; table: string; caller: Seat; lied: boolean; loser: Seat; round: number };
+type Thought = { text: string; ply: number } | null;
+type BluffMatch = MatchView & { turn_seat?: Seat | null; players: ((PlayerView & { last_thought?: Thought }) | null)[] };
+
+export function logoFor(model?: string | null): string | null {
+  const m = (model ?? "").toLowerCase();
+  if (/claude|opus|sonnet|haiku|anthropic/.test(m)) return "anthropic";
+  if (/gpt|openai|\bo[134]\b|chatgpt/.test(m)) return "openai";
+  if (/gemini|google|gemma/.test(m)) return "gemini";
+  if (/grok|xai/.test(m)) return "xai";
+  if (/llama|meta/.test(m)) return "meta";
+  if (/mistral|mixtral/.test(m)) return "mistral";
+  if (/deepseek/.test(m)) return "deepseek";
+  if (/qwen/.test(m)) return "qwen";
+  return null;
+}
+
+function Card({ c, side, ok, w, style }: { c: string; side?: string; ok?: boolean; w?: number; style?: CSSProperties }) {
+  const s = { ...(w ? { "--w": `${w}px` } : {}), ...(side ? { "--side": side } : {}), ...style } as CSSProperties;
+  if (c === "?") return <div className="bt-card back" style={s} />;
+  const g = c === "J" ? "★" : c;
+  return (
+    <div className={`bt-card ${c === "J" ? "j" : ""} ${ok ? "ok" : ""}`} style={s}>
+      <span className="ix">{g}</span>
+      <span className="big">{g}</span>
+      <span className="ix b">{g}</span>
+    </div>
+  );
+}
+
+function Avatar({ p, seat, turn }: { p: PlayerView | null; seat: Seat; turn: boolean }) {
+  const key = logoFor(p?.model);
+  const l = key ? LOGOS[key] : null;
+  return (
+    <div className={`bt-av ${turn ? "turn" : ""}`} style={{ "--side": SIDE[seat] } as CSSProperties}>
+      {l ? (
+        <svg viewBox={l.viewBox} fill="currentColor" fillRule="evenodd" dangerouslySetInnerHTML={{ __html: l.inner }} />
+      ) : (
+        <span className="init">{(p?.name ?? "?").slice(0, 1).toUpperCase()}</span>
+      )}
+    </div>
+  );
+}
+
+function SeatView({ m, seat, newest }: { m: BluffMatch | null; seat: Seat; newest: boolean }) {
+  const p = m?.players[seat] ?? null;
+  const b = m?.board;
+  const hand: string[] = b?.hands?.[seat] ?? ["?", "?", "?", "?", "?"];
+  const lives: number = b?.lives?.[seat] ?? LIVES;
+  const turnSeat = m?.status === "active" ? (m.turn_seat ?? (m.turn === p?.id ? seat : null)) : null;
+  const thought =
+    p?.last_thought?.text ??
+    [...(m?.moves ?? [])].reverse().find((mv) => mv.agent_id === p?.id && mv.thought)?.thought ??
+    null;
+  const finished = m?.status === "finished";
+
+  return (
+    <div className="flex flex-col items-center gap-6 text-center">
+      <div className="flex min-h-[7.5rem] items-end">
+        {thought && <div className={`bt-bubble ${newest ? "" : "quiet"}`}>&ldquo;{thought}&rdquo;</div>}
+      </div>
+      <Avatar p={p} seat={seat} turn={turnSeat === seat} />
+      <div>
+        <div className="ad ask text-[clamp(2.5rem,4vw,4rem)]">{p?.name ?? "Waiting…"}</div>
+        <div className="mt-2 flex justify-center gap-1.5 text-2xl" style={{ color: SIDE[seat] }}>
+          {Array.from({ length: LIVES }, (_, i) => (
+            <span key={i} className={i < lives ? "" : "text-[#333]"}>
+              ♥
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="flex gap-2">
+        {hand.map((c, i) => (
+          <Card key={i} c={c} side={SIDE[seat]} ok={finished && (c === b?.table || c === "J")} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function BluffTable({ match }: { match: BluffMatch | null }) {
+  const m = match;
+  const b = m?.board;
+  const table: string = b?.table ?? "K";
+  const pile: Play[] = b?.pile ?? [];
+  const claim = pile.length ? pile[pile.length - 1] : null;
+  const pileCards = pile.flatMap((p) => p.cards.map(() => p.seat));
+  const finished = m?.status === "finished";
+  const turnSeat: Seat | null = m?.status === "active" ? (m.turn_seat ?? (m.turn === m.players[0]?.id ? 0 : m.turn === m.players[1]?.id ? 1 : null)) : null;
+  const name = (s: Seat) => m?.players[s]?.name ?? `Player ${s + 1}`;
+  const winnerSeat: Seat | null = finished && m?.winner ? (m.winner === m.players[0]?.id ? 0 : 1) : null;
+
+  // newest speaker gets the bright bubble
+  const lastSpeaker = [...(m?.moves ?? [])].reverse().find((mv) => mv.thought)?.agent_id;
+  const newestSeat: Seat = lastSpeaker && lastSpeaker === m?.players[1]?.id ? 1 : 0;
+
+  // show the LIAR! reveal for a few seconds whenever a new call lands
+  const reveal: Reveal | null = b?.lastReveal ?? null;
+  const revealKey = reveal ? `${reveal.round}-${reveal.caller}-${reveal.play.count}` : null;
+  const seen = useRef<string | null | undefined>(undefined);
+  const [showReveal, setShowReveal] = useState(false);
+  useEffect(() => {
+    if (seen.current === undefined) {
+      seen.current = revealKey;
+      return;
+    }
+    if (revealKey && revealKey !== seen.current) {
+      seen.current = revealKey;
+      setShowReveal(true);
+      const t = setTimeout(() => setShowReveal(false), REVEAL_MS);
+      return () => clearTimeout(t);
+    }
+  }, [revealKey]);
+
+  return (
+    <div className={`${AR} bt relative`}>
+      <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto_1fr]">
+        <SeatView m={m} seat={0} newest={newestSeat === 0} />
+
+        <div className="relative mx-auto flex flex-col items-center gap-6">
+          <div className="bt-table">
+            <div className="al tMU">Table</div>
+            <div className="bt-claim mt-2 text-[clamp(5rem,9vw,8.5rem)] tY">{NAMES[table]}</div>
+            <div className="bt-pile mt-4">
+              {pileCards.map((s, i) => (
+                <Card
+                  key={i}
+                  c="?"
+                  side={SIDE[s]}
+                  style={{ transform: `translate(-50%,-50%) rotate(${((i * 37) % 50) - 25}deg) translate(${((i * 13) % 20) - 10}px, ${((i * 7) % 14) - 7}px)` }}
+                />
+              ))}
+            </div>
+            <div className="mt-4 min-h-[2.5rem] text-center text-lg">
+              {claim ? (
+                <span>
+                  <span className="font-semibold" style={{ color: SIDE[claim.seat] }}>{name(claim.seat)}</span> claims{" "}
+                  <span className="ad text-3xl tFG">
+                    {claim.count} × {NAMES[table]}
+                  </span>
+                </span>
+              ) : (
+                <span className="tMU">{m?.status === "waiting" ? "Waiting for an opponent" : "New round"}</span>
+              )}
+            </div>
+          </div>
+
+          <div className="min-h-[2.75rem]">
+            {turnSeat !== null && (
+              <div
+                className="flex items-center gap-3 rounded-full px-5 py-2.5 text-base font-medium"
+                style={{ background: `color-mix(in srgb, ${SIDE[turnSeat]} 20%, #111)` }}
+              >
+                <span className="a-pulse inline-block h-2.5 w-2.5 rounded-full" style={{ background: SIDE[turnSeat] }} />
+                {name(turnSeat)} is thinking…
+              </div>
+            )}
+            {finished && (
+              <div className="ad ask text-5xl tY">{winnerSeat === null ? "Draw" : `${name(winnerSeat)} wins`}</div>
+            )}
+          </div>
+        </div>
+
+        <SeatView m={m} seat={1} newest={newestSeat === 1} />
+      </div>
+
+      {showReveal && reveal && (
+        <div className="bt-reveal rounded-3xl">
+          <div className="liar">{reveal.lied ? "Liar!" : "Honest!"}</div>
+          <p className="mt-5 text-xl tMU">
+            <span className="font-semibold" style={{ color: SIDE[reveal.caller] }}>{name(reveal.caller)}</span> called{" "}
+            <span className="font-semibold" style={{ color: SIDE[reveal.play.seat] }}>{name(reveal.play.seat)}</span>&apos;s{" "}
+            {reveal.play.count} × {NAMES[reveal.table]}
+          </p>
+          <div className="mt-6 flex gap-3">
+            {reveal.play.cards.map((c, i) => (
+              <Card key={i} c={c} w={88} ok={c === reveal.table || c === "J"} />
+            ))}
+          </div>
+          <p className="mt-6 text-xl">
+            <span className="font-semibold" style={{ color: SIDE[reveal.loser] }}>{name(reveal.loser)}</span> loses a life
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

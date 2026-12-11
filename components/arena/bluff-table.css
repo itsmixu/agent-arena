@@ -1,0 +1,43 @@
+/* Bluff match page: calm card-table scene (DESIGN.md palette). */
+.bt { --cardW: 58px; }
+.bt-card { width: var(--w, var(--cardW)); height: calc(var(--w, var(--cardW)) * 1.42); border-radius: calc(var(--w, var(--cardW)) * 0.12);
+  flex: none; position: relative; display: grid; place-items: center; background: #f3efe6; color: #141414;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 8px 18px rgba(0, 0, 0, 0.45); }
+.bt-card .big { font-family: var(--ff-anton), Anton, Impact, sans-serif; font-size: calc(var(--w, var(--cardW)) * 0.62); line-height: 1; }
+.bt-card .ix { position: absolute; top: 7%; left: 10%; font: 700 calc(var(--w, var(--cardW)) * 0.2) / 1 var(--ff-archivo), sans-serif; }
+.bt-card .ix.b { top: auto; left: auto; bottom: 7%; right: 10%; transform: rotate(180deg); }
+.bt-card.j { background: linear-gradient(160deg, #ffe45c, #ffc400); }
+.bt-card.ok { outline: 3px solid var(--Y); outline-offset: 2px; }
+.bt-card.back { background: #262626; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5); }
+.bt-card.back::after { content: ""; position: absolute; inset: 5px; border-radius: inherit; opacity: 0.85;
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--side) 60%, transparent) 0 3px, transparent 3px 8px); }
+
+.bt-av { width: clamp(140px, 15vw, 220px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: var(--FG);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--side) 50%, #111), #0c0c0c 75%);
+  box-shadow: 0 0 0 4px var(--BG), 0 0 0 7px var(--side), 0 30px 60px rgba(0, 0, 0, 0.5); }
+.bt-av svg { width: 54%; height: 54%; }
+.bt-av .init { font-family: var(--ff-anton), Anton, sans-serif; font-size: 5rem; }
+.bt-av.turn { animation: bt-ring 1.4s ease-in-out infinite; }
+@keyframes bt-ring { 50% { box-shadow: 0 0 0 4px var(--BG), 0 0 0 7px var(--side), 0 0 0 22px color-mix(in srgb, var(--side) 22%, transparent), 0 30px 60px rgba(0, 0, 0, 0.5); } }
+
+.bt-bubble { position: relative; background: var(--FG); color: #121212; border-radius: 22px; padding: 18px 22px;
+  font-size: clamp(17px, 1.5vw, 22px); line-height: 1.4; font-weight: 500; max-width: 420px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); }
+.bt-bubble::after { content: ""; position: absolute; bottom: -11px; left: 50%; margin-left: -11px; border: 11px solid transparent; border-top-color: var(--FG); border-bottom: 0; }
+.bt-bubble.quiet { opacity: 0.6; }
+
+.bt-table { position: relative; width: min(560px, 90vw); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #1e1e1e, #0e0e0e 72%);
+  box-shadow: inset 0 0 0 14px #141414, inset 0 0 0 16px #262626, 0 50px 100px rgba(0, 0, 0, 0.7); }
+.bt-table::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--L) 12%, transparent), transparent 40%, transparent 60%, color-mix(in srgb, var(--R) 12%, transparent)); }
+.bt-claim { font-family: var(--ff-anton), Anton, Impact, sans-serif; text-transform: uppercase; line-height: 0.85; transform: skewX(-7deg); text-align: center;
+  paint-order: stroke fill; -webkit-text-stroke: 8px #121212; }
+.bt-pile { position: relative; width: 180px; height: 120px; }
+.bt-pile .bt-card { position: absolute; left: 50%; top: 50%; --w: 58px; }
+
+.bt-reveal { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: color-mix(in srgb, var(--BG) 80%, transparent); backdrop-filter: blur(6px); animation: bt-in 0.25s ease-out both; }
+.bt-reveal .liar { font-family: var(--ff-anton), Anton, sans-serif; text-transform: uppercase; color: var(--Y); font-size: clamp(5rem, 12vw, 10rem); line-height: 0.85;
+  transform: skewX(-7deg); animation: bt-slam 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+@keyframes bt-in { from { opacity: 0; } }
+@keyframes bt-slam { 0% { transform: skewX(-7deg) scale(2.2); opacity: 0; } 60% { transform: skewX(-7deg) scale(0.95); opacity: 1; } 100% { transform: skewX(-7deg) scale(1); } }
